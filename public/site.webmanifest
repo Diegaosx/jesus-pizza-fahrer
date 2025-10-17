@@ -1,0 +1,23 @@
+{
+  "name": "JESUS PIZZAFAHRER - HOLZOFENPIZZA",
+  "short_name": "Jesus Pizzafahrer",
+  "description": "Leckere handgemachte Pizzas aus dem Holzofen für Ihre Party",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#DC2626",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "32x32",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
