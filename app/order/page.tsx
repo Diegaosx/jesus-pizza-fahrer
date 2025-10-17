@@ -133,18 +133,18 @@ export default function OrderPage() {
     cart.forEach((item, index) => {
       message += `${index + 1}. ${item.name[currentLang]}\n`
       message += `   Menge: ${item.quantity}\n`
-      message += `   Preis pro Stück: €${item.price.toFixed(2)}\n`
-      message += `   Zwischensumme: €${(item.price * item.quantity).toFixed(2)}\n\n`
+      message += `   Preis pro Stück: CHF ${item.price.toFixed(2)}\n`
+      message += `   Zwischensumme: CHF ${(item.price * item.quantity).toFixed(2)}\n\n`
     })
 
-    message += `Gesamtbetrag: €${getTotalPrice().toFixed(2)}\n\n`
+    message += `Gesamtbetrag: CHF ${getTotalPrice().toFixed(2)}\n\n`
     message += "Bitte bestätigen Sie meine Bestellung!"
 
     return encodeURIComponent(message)
   }
 
   const sendWhatsAppMessage = () => {
-    const phoneNumber = "41791234567" // Swiss number format
+    const phoneNumber = "41765931127" // Swiss number format
     const message = generateWhatsAppMessage()
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`
     window.open(whatsappUrl, "_blank")
@@ -184,7 +184,7 @@ export default function OrderPage() {
                       <div key={item.id} className="flex items-center space-x-4 p-4 border rounded-lg">
                         <div className="flex-1">
                           <h4 className="font-bold">{item.name[currentLang]}</h4>
-                          <p className="text-sm text-gray-600">€{item.price.toFixed(2)}</p>
+                          <p className="text-sm text-gray-600">CHF {item.price.toFixed(2)}</p>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Button
@@ -211,7 +211,7 @@ export default function OrderPage() {
                     <div className="border-t pt-4 mt-4">
                       <div className="flex justify-between items-center font-bold text-lg mb-4">
                         <span>{getTranslation(currentLang, "total")}:</span>
-                        <span>€{getTotalPrice().toFixed(2)}</span>
+                        <span>CHF {getTotalPrice().toFixed(2)}</span>
                       </div>
                       <Button
                         onClick={sendWhatsAppMessage}
@@ -249,7 +249,7 @@ export default function OrderPage() {
               <CardContent>
                 <p className="text-gray-600 text-sm mb-4">{pizza.description[currentLang]}</p>
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl font-bold text-red-600">€{pizza.price.toFixed(2)}</span>
+                  <span className="text-2xl font-bold text-red-600">CHF {pizza.price.toFixed(2)}</span>
                   <Button onClick={() => addToCart(pizza)} className="bg-green-600 hover:bg-green-700 text-white">
                     <Plus className="h-4 w-4 mr-1" />
                     {getTranslation(currentLang, "addToCart")}

@@ -13,6 +13,8 @@ export const translations = {
     // Homepage
     welcome: "Herzlich Willkommen bei",
     partyService: "PARTYSERVICE",
+    heroDescription:
+      "Möchten Sie eine Party organisieren? Gerne kommen wir zu Ihnen mit unseren leckeren, handgebackenen Pizzas und verschiedenen Geschmacksrichtungen. Bei uns auch kostenlosen Salat und Dessert.",
     description:
       "Möchten Sie eine Party organisieren? Gerne kommen wir zu Ihnen mit unserem Holzofenpizzawagen und machen leckere, knusprige Pizzas mit verschiedenen Geschmacksrichtungen. Dazu liefern wir Ihnen auch köstlichen Salat und Desserts.",
     orderNow: "Jetzt bestellen",
@@ -46,6 +48,8 @@ export const translations = {
     // Homepage
     welcome: "Welcome to",
     partyService: "PARTY SERVICE",
+    heroDescription:
+      "Would you like to organize a party? We'll gladly come to you with our delicious, hand-baked pizzas and various flavors. We also offer free salad and dessert.",
     description:
       "Would you like to organize a party? We'll gladly come to you with our wood-fired pizza truck and make delicious, crispy pizzas with various flavors. We also provide you with delicious salad and desserts.",
     orderNow: "Order Now",
@@ -79,6 +83,8 @@ export const translations = {
     // Homepage
     welcome: "Bem-vindo ao",
     partyService: "SERVIÇO DE FESTAS",
+    heroDescription:
+      "Gostaria de organizar uma festa? Vamos até você com nossas deliciosas pizzas artesanais e vários sabores. Também oferecemos salada e sobremesa grátis.",
     description:
       "Gostaria de organizar uma festa? Vamos até você com nosso caminhão de pizza de forno a lenha e fazemos pizzas deliciosas e crocantes com vários sabores. Também fornecemos salada deliciosa e sobremesas.",
     orderNow: "Fazer Pedido",
