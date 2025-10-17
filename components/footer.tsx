@@ -31,7 +31,7 @@ export function Footer({ currentLang }: FooterProps) {
       <div
         className="bg-red-600 bg-cover bg-center"
         style={{
-          backgroundImage: "url('/images/design-mode/img_head_maior-scaled.jpg')",
+          backgroundImage: "url('/images/pizza-pattern-bg.jpg')",
         }}
       >
         {/* Top section: Logo | Menu | Social Icons */}
