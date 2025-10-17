@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import { type Language, getTranslation } from "@/lib/i18n"
 import { Header } from "@/components/header"
@@ -8,8 +8,7 @@ import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { Plus, Minus, ShoppingCart, MessageCircle } from "lucide-react"
+import { Plus, Minus, MessageCircle } from "lucide-react"
 
 interface Pizza {
   id: number
@@ -95,7 +94,16 @@ const pizzas: Pizza[] = [
 export default function OrderPage() {
   const [currentLang, setCurrentLang] = useState<Language>("de")
   const [cart, setCart] = useState<CartItem[]>([])
-  const [isCartOpen, setIsCartOpen] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent))
+    }
+    checkMobile()
+    window.addEventListener("resize", checkMobile)
+    return () => window.removeEventListener("resize", checkMobile)
+  }, [])
 
   const addToCart = (pizza: Pizza) => {
     setCart((prev) => {
@@ -144,9 +152,10 @@ export default function OrderPage() {
   }
 
   const sendWhatsAppMessage = () => {
-    const phoneNumber = "41765931127" // Swiss number format
+    const phoneNumber = "41765931127"
     const message = generateWhatsAppMessage()
-    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`
+    const baseUrl = isMobile ? "https://api.whatsapp.com" : "https://web.whatsapp.com"
+    const whatsappUrl = `${baseUrl}/send/?phone=${phoneNumber}&text=${message}&type=phone_number&app_absent=0`
     window.open(whatsappUrl, "_blank")
   }
 
@@ -155,29 +164,57 @@ export default function OrderPage() {
       <Header currentLang={currentLang} onLanguageChange={setCurrentLang} />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800">{getTranslation(currentLang, "products")}</h1>
+        <div className="flex gap-6">
+          <div className="flex-1">
+            <h1 className="text-4xl font-bold text-gray-800 mb-8">{getTranslation(currentLang, "products")}</h1>
 
-          <Sheet open={isCartOpen} onOpenChange={setIsCartOpen}>
-            <SheetTrigger asChild>
-              <Button className="relative bg-red-600 hover:bg-red-700 text-white">
-                <ShoppingCart className="h-5 w-5 mr-2" />
-                {getTranslation(currentLang, "cart")}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+              {pizzas.map((pizza) => (
+                <Card key={pizza.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                  <div className="relative h-48 bg-gray-200">
+                    <Image
+                      src={pizza.image || "/placeholder.svg"}
+                      alt={pizza.name[currentLang]}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+
+                  <CardHeader>
+                    <CardTitle className="text-lg">{pizza.name[currentLang]}</CardTitle>
+                  </CardHeader>
+
+                  <CardContent>
+                    <p className="text-gray-600 text-sm mb-4">{pizza.description[currentLang]}</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-2xl font-bold text-red-600">CHF {pizza.price.toFixed(2)}</span>
+                      <Button onClick={() => addToCart(pizza)} className="bg-green-600 hover:bg-green-700 text-white">
+                        <Plus className="h-4 w-4 mr-1" />
+                        {getTranslation(currentLang, "addToCart")}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          <div className="hidden lg:block w-96 flex-shrink-0">
+            <div className="sticky top-8 bg-white rounded-lg shadow-lg p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold">{getTranslation(currentLang, "cart")}</h2>
                 {getTotalItems() > 0 && (
-                  <Badge className="absolute -top-2 -right-2 h-6 w-6 rounded-full p-0 flex items-center justify-center bg-green-600">
+                  <Badge className="h-8 w-8 rounded-full flex items-center justify-center bg-red-600 text-white">
                     {getTotalItems()}
                   </Badge>
                 )}
-              </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <SheetHeader>
-                <SheetTitle>{getTranslation(currentLang, "cart")}</SheetTitle>
-              </SheetHeader>
+              </div>
 
-              <div className="mt-6 space-y-4">
+              <div className="space-y-4 max-h-[calc(100vh-300px)] overflow-y-auto">
                 {cart.length === 0 ? (
-                  <p className="text-gray-600">{getTranslation(currentLang, "emptyCart")}</p>
+                  <div className="text-center py-12">
+                    <p className="text-gray-500">{getTranslation(currentLang, "emptyCart")}</p>
+                  </div>
                 ) : (
                   <>
                     {cart.map((item) => (
@@ -207,57 +244,28 @@ export default function OrderPage() {
                         </div>
                       </div>
                     ))}
-
-                    <div className="border-t pt-4 mt-4">
-                      <div className="flex justify-between items-center font-bold text-lg mb-4">
-                        <span>{getTranslation(currentLang, "total")}:</span>
-                        <span>CHF {getTotalPrice().toFixed(2)}</span>
-                      </div>
-                      <Button
-                        onClick={sendWhatsAppMessage}
-                        className="w-full bg-green-600 hover:bg-green-700 text-white font-bold"
-                        size="lg"
-                      >
-                        <MessageCircle className="h-4 w-4 mr-2" />
-                        {getTranslation(currentLang, "sendViaWhatsApp")}
-                      </Button>
-                    </div>
                   </>
                 )}
               </div>
-            </SheetContent>
-          </Sheet>
-        </div>
 
-        {/* Products Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {pizzas.map((pizza) => (
-            <Card key={pizza.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-              <div className="relative h-48 bg-gray-200">
-                <Image
-                  src={pizza.image || "/placeholder.svg"}
-                  alt={pizza.name[currentLang]}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-
-              <CardHeader>
-                <CardTitle className="text-lg">{pizza.name[currentLang]}</CardTitle>
-              </CardHeader>
-
-              <CardContent>
-                <p className="text-gray-600 text-sm mb-4">{pizza.description[currentLang]}</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl font-bold text-red-600">CHF {pizza.price.toFixed(2)}</span>
-                  <Button onClick={() => addToCart(pizza)} className="bg-green-600 hover:bg-green-700 text-white">
-                    <Plus className="h-4 w-4 mr-1" />
-                    {getTranslation(currentLang, "addToCart")}
+              {cart.length > 0 && (
+                <div className="border-t pt-4 mt-4">
+                  <div className="flex justify-between items-center font-bold text-lg mb-4">
+                    <span>{getTranslation(currentLang, "total")}:</span>
+                    <span>CHF {getTotalPrice().toFixed(2)}</span>
+                  </div>
+                  <Button
+                    onClick={sendWhatsAppMessage}
+                    className="w-full bg-green-600 hover:bg-green-700 text-white font-bold"
+                    size="lg"
+                  >
+                    <MessageCircle className="h-4 w-4 mr-2" />
+                    {getTranslation(currentLang, "sendViaWhatsApp")}
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+              )}
+            </div>
+          </div>
         </div>
       </main>
 

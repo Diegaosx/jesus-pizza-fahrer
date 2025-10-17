@@ -15,8 +15,9 @@ export const translations = {
     partyService: "PARTYSERVICE",
     heroDescription:
       "Möchten Sie eine Party organisieren? Gerne kommen wir zu Ihnen mit unseren leckeren, handgebackenen Pizzas und verschiedenen Geschmacksrichtungen. Bei uns auch kostenlosen Salat und Dessert.",
-    description:
-      "Möchten Sie eine Party organisieren? Gerne kommen wir zu Ihnen mit unserem Holzofenpizzawagen und machen leckere, knusprige Pizzas mit verschiedenen Geschmacksrichtungen. Dazu liefern wir Ihnen auch köstlichen Salat und Desserts.",
+    orderSectionTitle: "Bestellen Sie jetzt!",
+    orderSectionDescription:
+      "Monte seu pedido aqui e envie já pronto pro WhatsApp! Wählen Sie Ihre Lieblingspizzas aus unserem Menü und senden Sie Ihre Bestellung direkt über WhatsApp.",
     orderNow: "Jetzt bestellen",
     clickHere: "Klick hier",
 
@@ -50,8 +51,9 @@ export const translations = {
     partyService: "PARTY SERVICE",
     heroDescription:
       "Would you like to organize a party? We'll gladly come to you with our delicious, hand-baked pizzas and various flavors. We also offer free salad and dessert.",
-    description:
-      "Would you like to organize a party? We'll gladly come to you with our wood-fired pizza truck and make delicious, crispy pizzas with various flavors. We also provide you with delicious salad and desserts.",
+    orderSectionTitle: "Order Now!",
+    orderSectionDescription:
+      "Build your order here and send it ready to WhatsApp! Choose your favorite pizzas from our menu and send your order directly via WhatsApp.",
     orderNow: "Order Now",
     clickHere: "Click here",
 
@@ -85,8 +87,9 @@ export const translations = {
     partyService: "SERVIÇO DE FESTAS",
     heroDescription:
       "Gostaria de organizar uma festa? Vamos até você com nossas deliciosas pizzas artesanais e vários sabores. Também oferecemos salada e sobremesa grátis.",
-    description:
-      "Gostaria de organizar uma festa? Vamos até você com nosso caminhão de pizza de forno a lenha e fazemos pizzas deliciosas e crocantes com vários sabores. Também fornecemos salada deliciosa e sobremesas.",
+    orderSectionTitle: "Faça seu Pedido!",
+    orderSectionDescription:
+      "Monte seu pedido aqui e envie já pronto pro WhatsApp! Escolha suas pizzas favoritas do nosso cardápio e envie seu pedido diretamente pelo WhatsApp.",
     orderNow: "Fazer Pedido",
     clickHere: "Clique aqui",
 
