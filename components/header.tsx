@@ -19,7 +19,7 @@ export function Header({ currentLang, onLanguageChange }: HeaderProps) {
   ]
 
   return (
-    <header className="bg-yellow-400 border-b-4 border-red-600">
+    <header className="bg-yellow-400 border-red-600 border-b-0">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-32">
           <Link href="/" className="flex items-center space-x-2 flex-shrink-0">

@@ -28,18 +28,6 @@ export default function HomePage() {
             backgroundAttachment: "fixed",
           }}
         >
-          {/* Wavy divider top - Yellow to Red */}
-          <div className="absolute top-0 left-0 right-0 h-20">
-            <svg
-              viewBox="0 0 1200 120"
-              preserveAspectRatio="none"
-              className="w-full h-full"
-              style={{ fill: "#FBBF24" }}
-            >
-              <path d="M0,40 Q300,80 600,40 T1200,40 L1200,0 L0,0 Z" />
-            </svg>
-          </div>
-
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
               {/* Left: Logo and Text */}
@@ -74,7 +62,7 @@ export default function HomePage() {
               viewBox="0 0 1200 120"
               preserveAspectRatio="none"
               className="w-full h-full"
-              style={{ fill: "#FBBF24" }}
+              style={{ fill: "#FACC15" }}
             >
               <path d="M0,80 Q300,40 600,80 T1200,80 L1200,120 L0,120 Z" />
             </svg>
