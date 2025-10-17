@@ -23,7 +23,7 @@ export function Footer({ currentLang }: FooterProps) {
       {/* Wave divider */}
       <div className="relative h-12 bg-yellow-400">
         <svg viewBox="0 0 1200 120" className="w-full h-full" style={{ fill: "#DC2626" }} preserveAspectRatio="none">
-          <path d="M0,40 Q300,80 600,40 T1200,40 L1200,0 L0,0 Z" />
+          <path d="M0,80 Q300,40 600,80 T1200,80 L1200,120 L0,120 Z" />
         </svg>
       </div>
 
