@@ -34,7 +34,10 @@ export const metadata: Metadata = {
     images: ["https://jesuspizzafahrer.ch/images/design-mode/pizzeirooooooooo.png"],
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/images/design-mode/cropped-logofav-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
     shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
@@ -60,6 +63,8 @@ export default function RootLayout({
         <link rel="canonical" href="https://jesuspizzafahrer.ch" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#DC2626" />
+        <link rel="icon" type="image/png" href="/images/design-mode/cropped-logofav-32x32.png" sizes="32x32" />
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
       </head>
       <body>{children}</body>
     </html>
