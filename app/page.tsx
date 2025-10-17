@@ -88,12 +88,12 @@ export default function HomePage() {
 
               {/* Right: Info Card */}
               <div className="bg-white rounded-xl shadow-2xl p-10">
-                <h3 className="text-2xl font-bold text-gray-800 mb-4">{getTranslation(currentLang, "welcome")}</h3>
-                <h4 className="text-3xl font-bold text-green-600 mb-6">JESUS PIZZAFAHRER</h4>
+                <p className="text-gray-600 text-sm font-medium mb-2">{getTranslation(currentLang, "welcome")}</p>
+                <h2 className="text-4xl font-bold text-green-600 mb-6">JESUS PIZZAFAHRER</h2>
                 <p className="text-gray-700 text-base leading-relaxed mb-8">
                   {getTranslation(currentLang, "description")}
                 </p>
-                <Link href="/order" className="block">
+                <Link href="/kontakt" className="block">
                   <Button className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 text-lg rounded-lg">
                     {getTranslation(currentLang, "clickHere")}
                   </Button>

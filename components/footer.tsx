@@ -20,22 +20,34 @@ export function Footer({ currentLang }: FooterProps) {
 
   return (
     <footer>
-      {/* Wave divider */}
-      <div className="relative h-12 bg-yellow-400">
-        <svg viewBox="0 0 1200 120" className="w-full h-full" style={{ fill: "#DC2626" }} preserveAspectRatio="none">
-          <path d="M0,80 Q300,40 600,80 T1200,80 L1200,120 L0,120 Z" />
-        </svg>
-      </div>
-
-      {/* Main footer content */}
+      {/* Main footer content with background pattern */}
       <div
-        className="bg-red-600 bg-cover bg-center"
+        className="relative bg-red-600 bg-cover bg-center"
         style={{
           backgroundImage: "url('/images/pizza-pattern-bg.jpg')",
         }}
       >
+        {/* Wave divider at top - using overflow to show background through */}
+        <div className="absolute top-0 left-0 right-0 h-12 -translate-y-full">
+          <svg viewBox="0 0 1200 120" className="w-full h-full" preserveAspectRatio="none">
+            <defs>
+              <pattern id="pizzaPattern" x="0" y="0" width="100%" height="100%" patternUnits="userSpaceOnUse">
+                <image
+                  href="/images/pizza-pattern-bg.jpg"
+                  x="0"
+                  y="0"
+                  width="1200"
+                  height="120"
+                  preserveAspectRatio="xMidYMid slice"
+                />
+              </pattern>
+            </defs>
+            <path d="M0,80 Q300,40 600,80 T1200,80 L1200,120 L0,120 Z" fill="url(#pizzaPattern)" />
+          </svg>
+        </div>
+
         {/* Top section: Logo | Menu | Social Icons */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pt-16">
           <div className="flex flex-col md:flex-row justify-between items-center gap-8">
             {/* Logo - Left */}
             <div className="flex-shrink-0">
