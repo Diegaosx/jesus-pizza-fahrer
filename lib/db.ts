@@ -1,23 +1,26 @@
-import { neon } from "@neondatabase/serverless"
+import { Pool } from "pg"
 
-// Create a singleton SQL client
-let sql: ReturnType<typeof neon> | null = null
+// Create a singleton connection pool
+let pool: Pool | null = null
 
-export function getSQL() {
-  if (!sql) {
+export function getPool() {
+  if (!pool) {
     if (!process.env.DATABASE_URL) {
       throw new Error("DATABASE_URL environment variable is not set")
     }
-    sql = neon(process.env.DATABASE_URL)
+    pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
+    })
   }
-  return sql
+  return pool
 }
 
 // Helper function to execute queries
 export async function query<T = any>(text: string, params?: any[]): Promise<T[]> {
-  const sql = getSQL()
-  const result = await sql(text, params || [])
-  return result as T[]
+  const pool = getPool()
+  const result = await pool.query(text, params || [])
+  return result.rows as T[]
 }
 
 // Helper function to execute a single query and return one result
