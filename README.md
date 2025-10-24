@@ -93,6 +93,8 @@ Access the admin dashboard at `/admin` after logging in at `/login`.
 
 ## Deployment on Railway
 
+The project includes a `nixpacks.toml` configuration file that handles the build process automatically.
+
 1. **Connect GitHub Repository**:
    - Go to [Railway](https://railway.app)
    - Create new project from GitHub repo
@@ -103,12 +105,20 @@ Access the admin dashboard at `/admin` after logging in at `/login`.
    - Railway will automatically set `DATABASE_URL`
 
 3. **Set Environment Variables**:
-   - Add `JWT_SECRET` in Railway dashboard
+   - Add `JWT_SECRET` in Railway dashboard (use a strong random string)
    - Set `NODE_ENV=production`
 
 4. **Deploy**:
    - Railway will automatically deploy on push to main branch
-   - Run database migrations after first deploy
+   - The `nixpacks.toml` file configures the build to regenerate lockfiles automatically
+   - Run database migrations after first deploy using Railway's PostgreSQL console
+
+5. **Run Database Migrations**:
+   - Access Railway PostgreSQL console
+   - Execute `scripts/001_create_database_schema.sql`
+   - Execute `scripts/002_seed_initial_data.sql`
+
+**Note**: The `nixpacks.toml` configuration ensures the build process works correctly by using `--no-frozen-lockfile` to avoid lockfile conflicts.
 
 ## Project Structure
 
