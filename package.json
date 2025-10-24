@@ -6,6 +6,7 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "eslint .",
+    "railway-build": "pnpm install --no-frozen-lockfile && pnpm run build",
     "start": "next start"
   },
   "dependencies": {
