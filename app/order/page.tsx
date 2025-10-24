@@ -22,79 +22,45 @@ interface CartItem extends Pizza {
   quantity: number
 }
 
-const pizzas: Pizza[] = [
-  {
-    id: 1,
-    name: { de: "Margherita", en: "Margherita", pt: "Margherita" },
-    price: 12.99,
-    image: "/placeholder.svg?height=300&width=300",
-    description: {
-      de: "Klassische Pizza mit Tomaten, Mozzarella und Basilikum",
-      en: "Classic pizza with tomatoes, mozzarella and basil",
-      pt: "Pizza clássica com tomates, mozzarela e manjericão",
-    },
-  },
-  {
-    id: 2,
-    name: { de: "Pepperoni", en: "Pepperoni", pt: "Pepperoni" },
-    price: 14.99,
-    image: "/placeholder.svg?height=300&width=300",
-    description: {
-      de: "Pizza mit Tomaten, Mozzarella und Pepperoni",
-      en: "Pizza with tomatoes, mozzarella and pepperoni",
-      pt: "Pizza com tomates, mozzarela e pepperoni",
-    },
-  },
-  {
-    id: 3,
-    name: { de: "Quattro Formaggi", en: "Four Cheese", pt: "Quatro Queijos" },
-    price: 15.99,
-    image: "/placeholder.svg?height=300&width=300",
-    description: {
-      de: "Pizza mit vier verschiedenen Käsesorten",
-      en: "Pizza with four different types of cheese",
-      pt: "Pizza com quatro tipos diferentes de queijo",
-    },
-  },
-  {
-    id: 4,
-    name: { de: "Vegetarisch", en: "Vegetarian", pt: "Vegetariana" },
-    price: 13.99,
-    image: "/placeholder.svg?height=300&width=300",
-    description: {
-      de: "Pizza mit frischem Gemüse und Mozzarella",
-      en: "Pizza with fresh vegetables and mozzarella",
-      pt: "Pizza com vegetais frescos e mozzarela",
-    },
-  },
-  {
-    id: 5,
-    name: { de: "Hawaiianisch", en: "Hawaiian", pt: "Havaiana" },
-    price: 14.99,
-    image: "/placeholder.svg?height=300&width=300",
-    description: {
-      de: "Pizza mit Schinken, Ananas und Mozzarella",
-      en: "Pizza with ham, pineapple and mozzarella",
-      pt: "Pizza com presunto, abacaxi e mozzarela",
-    },
-  },
-  {
-    id: 6,
-    name: { de: "Spezial", en: "Special", pt: "Especial" },
-    price: 16.99,
-    image: "/placeholder.svg?height=300&width=300",
-    description: {
-      de: "Unsere Spezialität mit Fleisch und Gemüse",
-      en: "Our specialty with meat and vegetables",
-      pt: "Nossa especialidade com carne e vegetais",
-    },
-  },
-]
-
 export default function OrderPage() {
   const [currentLang, setCurrentLang] = useState<Language>("de")
   const [cart, setCart] = useState<CartItem[]>([])
   const [isMobile, setIsMobile] = useState(false)
+  const [pizzas, setPizzas] = useState<Pizza[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch("/api/products")
+        const data = await response.json()
+
+        const transformedProducts = data.products.map((product: any) => ({
+          id: product.id,
+          name: {
+            de: product.name_de,
+            en: product.name_en,
+            pt: product.name_pt,
+          },
+          price: Number.parseFloat(product.price),
+          image: product.image_url || "/placeholder.svg?height=300&width=300",
+          description: {
+            de: product.description_de,
+            en: product.description_en,
+            pt: product.description_pt,
+          },
+        }))
+
+        setPizzas(transformedProducts)
+      } catch (error) {
+        console.error("[v0] Failed to fetch products:", error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchProducts()
+  }, [])
 
   useEffect(() => {
     const checkMobile = () => {
@@ -168,35 +134,41 @@ export default function OrderPage() {
           <div className="flex-1">
             <h1 className="text-4xl font-bold text-gray-800 mb-8">{getTranslation(currentLang, "products")}</h1>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-              {pizzas.map((pizza) => (
-                <Card key={pizza.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                  <div className="relative h-48 bg-gray-200">
-                    <Image
-                      src={pizza.image || "/placeholder.svg"}
-                      alt={pizza.name[currentLang]}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-
-                  <CardHeader>
-                    <CardTitle className="text-lg">{pizza.name[currentLang]}</CardTitle>
-                  </CardHeader>
-
-                  <CardContent>
-                    <p className="text-gray-600 text-sm mb-4">{pizza.description[currentLang]}</p>
-                    <div className="flex items-center justify-between">
-                      <span className="text-2xl font-bold text-red-600">CHF {pizza.price.toFixed(2)}</span>
-                      <Button onClick={() => addToCart(pizza)} className="bg-green-600 hover:bg-green-700 text-white">
-                        <Plus className="h-4 w-4 mr-1" />
-                        {getTranslation(currentLang, "addToCart")}
-                      </Button>
+            {isLoading ? (
+              <div className="text-center py-12">
+                <p className="text-gray-600">Laden...</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                {pizzas.map((pizza) => (
+                  <Card key={pizza.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                    <div className="relative h-48 bg-gray-200">
+                      <Image
+                        src={pizza.image || "/placeholder.svg"}
+                        alt={pizza.name[currentLang]}
+                        fill
+                        className="object-cover"
+                      />
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+
+                    <CardHeader>
+                      <CardTitle className="text-lg">{pizza.name[currentLang]}</CardTitle>
+                    </CardHeader>
+
+                    <CardContent>
+                      <p className="text-gray-600 text-sm mb-4">{pizza.description[currentLang]}</p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-2xl font-bold text-red-600">CHF {pizza.price.toFixed(2)}</span>
+                        <Button onClick={() => addToCart(pizza)} className="bg-green-600 hover:bg-green-700 text-white">
+                          <Plus className="h-4 w-4 mr-1" />
+                          {getTranslation(currentLang, "addToCart")}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="hidden lg:block w-96 flex-shrink-0">
