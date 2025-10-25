@@ -5,7 +5,17 @@ import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { LayoutDashboard, FileText, ShoppingBag, Languages, LogOut, Menu, X, Settings } from "lucide-react"
+import {
+  LayoutDashboard,
+  FileText,
+  ShoppingBag,
+  Languages,
+  LogOut,
+  Menu,
+  X,
+  Settings,
+  ShoppingCart,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { useAdminLanguage } from "@/contexts/admin-language-context"
@@ -58,6 +68,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const menuItems = [
     { href: "/admin", icon: LayoutDashboard, label: t.nav.dashboard },
     { href: "/admin/pages", icon: FileText, label: t.nav.pages },
+    { href: "/admin/orders", icon: ShoppingCart, label: t.nav.orders || "Pedidos" },
     { href: "/admin/products", icon: ShoppingBag, label: t.nav.products },
     { href: "/admin/translations", icon: Languages, label: t.nav.translations },
     { href: "/admin/settings", icon: Settings, label: t.nav.settings },

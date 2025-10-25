@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Plus, Minus, MessageCircle } from "lucide-react"
+import { CheckoutDialog } from "@/components/checkout-dialog"
 
 interface Product {
   id: number
@@ -31,6 +32,7 @@ export default function OrderPage() {
   const [isMobile, setIsMobile] = useState(false)
   const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [showCheckout, setShowCheckout] = useState(false)
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -109,30 +111,13 @@ export default function OrderPage() {
     return cart.reduce((total, item) => total + item.quantity, 0)
   }
 
-  const generateWhatsAppMessage = () => {
-    if (cart.length === 0) return ""
-
-    let message = "Hallo! Ich möchte folgende Produkte bestellen:\n\n"
-
-    cart.forEach((item, index) => {
-      message += `${index + 1}. ${item.name[currentLang]}\n`
-      message += `   Menge: ${item.quantity}\n`
-      message += `   Preis pro Stück: CHF ${item.price.toFixed(2)}\n`
-      message += `   Zwischensumme: CHF ${(item.price * item.quantity).toFixed(2)}\n\n`
-    })
-
-    message += `Gesamtbetrag: CHF ${getTotalPrice().toFixed(2)}\n\n`
-    message += "Bitte bestätigen Sie meine Bestellung!"
-
-    return encodeURIComponent(message)
+  const handleCheckoutComplete = (orderNumber: string) => {
+    setCart([])
   }
 
-  const sendWhatsAppMessage = () => {
-    const phoneNumber = "41765931127"
-    const message = generateWhatsAppMessage()
-    const baseUrl = isMobile ? "https://api.whatsapp.com" : "https://web.whatsapp.com"
-    const whatsappUrl = `${baseUrl}/send/?phone=${phoneNumber}&text=${message}&type=phone_number&app_absent=0`
-    window.open(whatsappUrl, "_blank")
+  const handleOpenCheckout = () => {
+    if (cart.length === 0) return
+    setShowCheckout(true)
   }
 
   const groupedProducts = products.reduce(
@@ -325,7 +310,7 @@ export default function OrderPage() {
                       <span>CHF {getTotalPrice().toFixed(2)}</span>
                     </div>
                     <Button
-                      onClick={sendWhatsAppMessage}
+                      onClick={handleOpenCheckout}
                       className="w-full bg-green-600 hover:bg-green-700 text-white font-bold"
                       size="lg"
                     >
@@ -341,6 +326,20 @@ export default function OrderPage() {
       </main>
 
       <Footer currentLang={currentLang} />
+
+      <CheckoutDialog
+        open={showCheckout}
+        onOpenChange={setShowCheckout}
+        cartItems={cart.map((item) => ({
+          id: item.id,
+          name: item.name[currentLang],
+          price: item.price,
+          quantity: item.quantity,
+        }))}
+        total={getTotalPrice()}
+        onCheckoutComplete={handleCheckoutComplete}
+        currentLang={currentLang}
+      />
     </div>
   )
 }
