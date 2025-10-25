@@ -156,10 +156,16 @@ export default function OrderPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-yellow-400">
+    <div className="min-h-screen flex flex-col">
       <Header currentLang={currentLang} onLanguageChange={setCurrentLang} />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+      <main
+        className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 relative"
+        style={{
+          background:
+            "linear-gradient(to bottom, #FBBF24 0%, #FBBF24 calc(100% - 120px), transparent calc(100% - 120px))",
+        }}
+      >
         <div className="flex gap-6">
           <div className="flex-1">
             <h1 className="text-4xl font-bold text-gray-800 mb-8">{getTranslation(currentLang, "products")}</h1>
@@ -305,6 +311,31 @@ export default function OrderPage() {
           </div>
         </div>
       </main>
+
+      <div
+        className="relative h-32 bg-red-600 bg-cover bg-center"
+        style={{ backgroundImage: "url('/images/pizza-pattern-bg.jpg')" }}
+      >
+        <div className="absolute bottom-0 left-0 right-0 h-32 translate-y-full">
+          <svg viewBox="0 0 1200 120" className="w-full h-full" preserveAspectRatio="none">
+            <defs>
+              <pattern id="pizzaPatternOrder" x="0" y="0" width="100%" height="100%" patternUnits="userSpaceOnUse">
+                <image
+                  href="/images/pizza-pattern-bg.jpg"
+                  x="0"
+                  y="0"
+                  width="1200"
+                  height="120"
+                  preserveAspectRatio="xMidYMid slice"
+                />
+              </pattern>
+            </defs>
+            {/* Inverted wave - starts from top */}
+            <path d="M0,0 L0,40 Q300,80 600,40 T1200,40 L1200,0 Z" fill="#FBBF24" />
+            <path d="M0,40 Q300,80 600,40 T1200,40 L1200,120 L0,120 Z" fill="url(#pizzaPatternOrder)" />
+          </svg>
+        </div>
+      </div>
 
       <Footer currentLang={currentLang} />
     </div>
