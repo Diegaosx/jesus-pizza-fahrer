@@ -98,8 +98,8 @@ export default function MenusPage() {
         <div className="container mx-auto px-4 relative z-10">
           {/* Title */}
           <div className="text-left mb-12 max-w-7xl mx-auto">
-            <h2 className="text-yellow-400 text-xl md:text-2xl font-bold mb-2">{heroTitle}</h2>
-            <h1 className="text-yellow-400 text-5xl md:text-7xl font-black tracking-wider">{heroSubtitle}</h1>
+            <h2 className="text-yellow-400 text-xl md:text-2xl font-bold mb-2 text-center">{heroTitle}</h2>
+            <h1 className="text-yellow-400 text-5xl md:text-7xl font-black tracking-wider text-center">{heroSubtitle}</h1>
           </div>
 
           {/* Hero Images - 3 vertical images */}
