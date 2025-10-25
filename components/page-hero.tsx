@@ -1,9 +1,10 @@
 interface PageHeroProps {
   title: string
+  subtitle?: string // Added optional subtitle prop
   className?: string
 }
 
-export function PageHero({ title, className = "" }: PageHeroProps) {
+export function PageHero({ title, subtitle, className = "" }: PageHeroProps) {
   return (
     <div
       className={`relative bg-red-600 bg-cover bg-center ${className}`}
@@ -13,6 +14,7 @@ export function PageHero({ title, className = "" }: PageHeroProps) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
         <h1 className="text-6xl md:text-7xl font-bold text-white tracking-wider">{title}</h1>
+        {subtitle && <p className="text-lg md:text-xl text-white mt-4 font-medium max-w-3xl mx-auto">{subtitle}</p>}
       </div>
 
       {/* Wave divider at bottom */}

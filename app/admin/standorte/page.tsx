@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Pencil, Trash2, Save, X } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { AdminLayout } from "@/components/admin-layout"
 
 interface Location {
   id: number
@@ -46,12 +47,18 @@ interface PageContent {
 
 export default function AdminStandortePage() {
   const [locations, setLocations] = useState<Location[]>([])
+  const [pageTitle, setPageTitle] = useState<PageContent>({
+    content_de: "",
+    content_en: "",
+    content_pt: "",
+  })
   const [subtitle, setSubtitle] = useState<PageContent>({
     content_de: "",
     content_en: "",
     content_pt: "",
   })
   const [editingId, setEditingId] = useState<number | null>(null)
+  const [editingPageTitle, setEditingPageTitle] = useState(false)
   const [editingSubtitle, setEditingSubtitle] = useState(false)
   const { toast } = useToast()
 
@@ -68,6 +75,16 @@ export default function AdminStandortePage() {
       } else {
         console.error("[v0] Locations data is not an array:", locationsData)
         setLocations([])
+      }
+
+      const titleRes = await fetch("/api/page-content?page_key=standorte&section_key=title")
+      const titleData = await titleRes.json()
+      if (titleData) {
+        setPageTitle({
+          content_de: titleData.content_de,
+          content_en: titleData.content_en,
+          content_pt: titleData.content_pt,
+        })
       }
 
       const subtitleRes = await fetch("/api/page-content?page_key=standorte&section_key=subtitle")
@@ -141,6 +158,35 @@ export default function AdminStandortePage() {
     }
   }
 
+  async function handleSavePageTitle() {
+    try {
+      const res = await fetch("/api/page-content", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          page_key: "standorte",
+          section_key: "title",
+          ...pageTitle,
+        }),
+      })
+
+      if (res.ok) {
+        toast({
+          title: "Sucesso",
+          description: "Título atualizado",
+        })
+        setEditingPageTitle(false)
+      }
+    } catch (error) {
+      console.error("[v0] Error saving page title:", error)
+      toast({
+        title: "Erro",
+        description: "Falha ao salvar título",
+        variant: "destructive",
+      })
+    }
+  }
+
   async function handleSaveSubtitle() {
     try {
       const res = await fetch("/api/page-content", {
@@ -171,9 +217,77 @@ export default function AdminStandortePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <AdminLayout>
       <div className="max-w-7xl mx-auto">
         <h1 className="text-3xl font-bold mb-8">Gerenciar Standorte</h1>
+
+        {/* Page Title Section */}
+        <Card className="mb-8">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Título da Página</CardTitle>
+            {!editingPageTitle ? (
+              <Button onClick={() => setEditingPageTitle(true)} variant="outline" size="sm">
+                <Pencil className="h-4 w-4 mr-2" />
+                Editar
+              </Button>
+            ) : (
+              <div className="flex gap-2">
+                <Button onClick={handleSavePageTitle} size="sm">
+                  <Save className="h-4 w-4 mr-2" />
+                  Salvar
+                </Button>
+                <Button onClick={() => setEditingPageTitle(false)} variant="outline" size="sm">
+                  <X className="h-4 w-4 mr-2" />
+                  Cancelar
+                </Button>
+              </div>
+            )}
+          </CardHeader>
+          <CardContent>
+            {editingPageTitle ? (
+              <Tabs defaultValue="de" className="w-full">
+                <TabsList>
+                  <TabsTrigger value="de">Alemão</TabsTrigger>
+                  <TabsTrigger value="en">Inglês</TabsTrigger>
+                  <TabsTrigger value="pt">Português</TabsTrigger>
+                </TabsList>
+                <TabsContent value="de">
+                  <Input
+                    value={pageTitle.content_de}
+                    onChange={(e) => setPageTitle({ ...pageTitle, content_de: e.target.value })}
+                    placeholder="Título em alemão"
+                  />
+                </TabsContent>
+                <TabsContent value="en">
+                  <Input
+                    value={pageTitle.content_en}
+                    onChange={(e) => setPageTitle({ ...pageTitle, content_en: e.target.value })}
+                    placeholder="Título em inglês"
+                  />
+                </TabsContent>
+                <TabsContent value="pt">
+                  <Input
+                    value={pageTitle.content_pt}
+                    onChange={(e) => setPageTitle({ ...pageTitle, content_pt: e.target.value })}
+                    placeholder="Título em português"
+                  />
+                </TabsContent>
+              </Tabs>
+            ) : (
+              <div className="space-y-2">
+                <p>
+                  <strong>DE:</strong> {pageTitle.content_de}
+                </p>
+                <p>
+                  <strong>EN:</strong> {pageTitle.content_en}
+                </p>
+                <p>
+                  <strong>PT:</strong> {pageTitle.content_pt}
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Subtitle Section */}
         <Card className="mb-8">
@@ -289,7 +403,7 @@ export default function AdminStandortePage() {
           ))}
         </div>
       </div>
-    </div>
+    </AdminLayout>
   )
 }
 
@@ -371,12 +485,16 @@ function LocationEditForm({
         </div>
 
         <div>
-          <Label>URL do Mapa (Google Maps Embed)</Label>
+          <Label>Código Embed do Mapa (Google Maps iframe)</Label>
           <Textarea
             value={location.map_embed_url}
             onChange={(e) => onChange({ ...location, map_embed_url: e.target.value })}
             rows={3}
+            placeholder="Cole aqui a URL do iframe do Google Maps (ex: https://www.google.com/maps/embed?pb=...)"
           />
+          <p className="text-xs text-gray-500 mt-1">
+            Para obter o código embed: Abra Google Maps → Compartilhar → Incorporar um mapa → Copie a URL do src
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">

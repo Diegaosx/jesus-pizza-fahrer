@@ -43,6 +43,7 @@ interface PageContent {
 export default function StandortePage() {
   const [currentLang, setCurrentLang] = useState<Language>("de")
   const [locations, setLocations] = useState<Location[]>([])
+  const [pageTitle, setPageTitle] = useState<PageContent | null>(null)
   const [subtitle, setSubtitle] = useState<PageContent | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -58,6 +59,10 @@ export default function StandortePage() {
           console.error("[v0] Locations data is not an array:", locationsData)
           setLocations([])
         }
+
+        const titleRes = await fetch("/api/page-content?page_key=standorte&section_key=title")
+        const titleData = await titleRes.json()
+        setPageTitle(titleData)
 
         // Fetch subtitle
         const subtitleRes = await fetch("/api/page-content?page_key=standorte&section_key=subtitle")
@@ -101,21 +106,12 @@ export default function StandortePage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header currentLang={currentLang} onLanguageChange={setCurrentLang} />
-      <PageHero title="STANDORTE" />
+      <PageHero
+        title={pageTitle ? getTranslation(pageTitle, "content") : "STANDORTE"}
+        subtitle={subtitle ? getTranslation(subtitle, "content") : undefined}
+      />
 
       <main className="flex-1">
-        {/* Subtitle */}
-        {subtitle && (
-          <div className="bg-white py-8">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <h2 className="text-2xl md:text-3xl font-bold text-center text-gray-800">
-                {getTranslation(subtitle, "content")}
-              </h2>
-            </div>
-          </div>
-        )}
-
-        {/* Locations */}
         {locations.map((location) => (
           <section
             key={location.id}

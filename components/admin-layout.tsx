@@ -16,6 +16,7 @@ import {
   Settings,
   ShoppingCart,
   UtensilsCrossed,
+  MapPin,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -71,6 +72,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     { href: "/admin/pages", icon: FileText, label: t.nav.pages },
     { href: "/admin/orders", icon: ShoppingCart, label: t.nav.orders || "Pedidos" },
     { href: "/admin/menus", icon: UtensilsCrossed, label: "Menüs" },
+    { href: "/admin/standorte", icon: MapPin, label: "Standorte" }, // Added Standorte menu item
     { href: "/admin/products", icon: ShoppingBag, label: t.nav.products },
     { href: "/admin/translations", icon: Languages, label: t.nav.translations },
     { href: "/admin/settings", icon: Settings, label: t.nav.settings },
