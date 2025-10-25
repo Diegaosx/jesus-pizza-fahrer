@@ -26,16 +26,38 @@ export async function POST(request: Request) {
       description_de,
       description_en,
       description_pt,
+      ingredients_de,
+      ingredients_en,
+      ingredients_pt,
       price,
+      price_family,
       category,
+      image_url,
       display_order,
     } = await request.json()
 
     const result = await query(
-      `INSERT INTO products (name_de, name_en, name_pt, description_de, description_en, description_pt, price, category, display_order) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
+      `INSERT INTO products (name_de, name_en, name_pt, description_de, description_en, description_pt, 
+                             ingredients_de, ingredients_en, ingredients_pt, price, price_family, category, 
+                             image_url, display_order) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) 
        RETURNING *`,
-      [name_de, name_en, name_pt, description_de, description_en, description_pt, price, category, display_order],
+      [
+        name_de,
+        name_en,
+        name_pt,
+        description_de,
+        description_en,
+        description_pt,
+        ingredients_de,
+        ingredients_en,
+        ingredients_pt,
+        price,
+        price_family,
+        category,
+        image_url,
+        display_order,
+      ],
     )
 
     return NextResponse.json({ product: result[0] })

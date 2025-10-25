@@ -6,6 +6,19 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Plus, Edit, Trash2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { ProductFormDialog } from "@/components/product-form-dialog"
+import { useAdminLanguage } from "@/contexts/admin-language-context"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 interface Product {
   id: number
@@ -13,15 +26,30 @@ interface Product {
   name_en: string
   name_pt: string
   description_de: string
+  description_en: string
+  description_pt: string
+  ingredients_de: string
+  ingredients_en: string
+  ingredients_pt: string
   price: number
+  price_family?: number
   currency: string
   category: string
+  image_url?: string
   is_active: boolean
+  display_order: number
 }
 
+const CATEGORIES = ["PIZZAS", "BEBIDAS", "SALADA", "EXTRAS", "SOBREMESA"]
+
 export default function ProductsManagement() {
+  const { t, language } = useAdminLanguage()
   const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [deleteProduct, setDeleteProduct] = useState<Product | null>(null)
+  const [activeCategory, setActiveCategory] = useState("PIZZAS")
   const { toast } = useToast()
 
   useEffect(() => {
@@ -35,8 +63,8 @@ export default function ProductsManagement() {
       setProducts(data.products)
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to load products",
+        title: t("products.error"),
+        description: t("products.loadError"),
         variant: "destructive",
       })
     } finally {
@@ -44,52 +72,187 @@ export default function ProductsManagement() {
     }
   }
 
+  const handleDelete = async () => {
+    if (!deleteProduct) return
+
+    try {
+      const response = await fetch(`/api/products/${deleteProduct.id}`, {
+        method: "DELETE",
+      })
+
+      if (!response.ok) throw new Error("Delete failed")
+
+      toast({
+        title: t("products.deleted"),
+        description: t("products.deletedDesc"),
+      })
+
+      fetchProducts()
+    } catch (error) {
+      toast({
+        title: t("products.error"),
+        description: t("products.deleteError"),
+        variant: "destructive",
+      })
+    } finally {
+      setDeleteProduct(null)
+    }
+  }
+
+  const getProductName = (product: Product) => {
+    switch (language) {
+      case "en":
+        return product.name_en
+      case "pt":
+        return product.name_pt
+      default:
+        return product.name_de
+    }
+  }
+
+  const getProductDescription = (product: Product) => {
+    switch (language) {
+      case "en":
+        return product.description_en
+      case "pt":
+        return product.description_pt
+      default:
+        return product.description_de
+    }
+  }
+
+  const getProductIngredients = (product: Product) => {
+    switch (language) {
+      case "en":
+        return product.ingredients_en
+      case "pt":
+        return product.ingredients_pt
+      default:
+        return product.ingredients_de
+    }
+  }
+
+  const filteredProducts = products.filter((p) => p.category === activeCategory)
+
   return (
     <AdminLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Products Management</h1>
-            <p className="text-gray-500 mt-1">Manage your pizza menu and products</p>
+            <h1 className="text-3xl font-bold">{t("products.title")}</h1>
+            <p className="text-gray-500 mt-1">{t("products.subtitle")}</p>
           </div>
-          <Button className="bg-green-600 hover:bg-green-700">
+          <Button
+            className="bg-green-600 hover:bg-green-700"
+            onClick={() => {
+              setSelectedProduct(null)
+              setIsDialogOpen(true)
+            }}
+          >
             <Plus className="mr-2 h-4 w-4" />
-            Add Product
+            {t("products.addProduct")}
           </Button>
         </div>
 
-        {isLoading ? (
-          <div className="text-center py-12">Loading...</div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
-              <Card key={product.id}>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg">{product.name_de}</CardTitle>
-                    <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm">
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button variant="outline" size="sm">
-                        <Trash2 className="h-4 w-4 text-red-600" />
-                      </Button>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-gray-600 mb-3">{product.description_de}</p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-2xl font-bold text-green-600">
-                      {product.currency} {product.price.toFixed(2)}
-                    </span>
-                    <span className="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-700">{product.category}</span>
-                  </div>
-                </CardContent>
-              </Card>
+        <Tabs value={activeCategory} onValueChange={setActiveCategory}>
+          <TabsList className="grid w-full grid-cols-5">
+            {CATEGORIES.map((cat) => (
+              <TabsTrigger key={cat} value={cat}>
+                {cat}
+              </TabsTrigger>
             ))}
-          </div>
-        )}
+          </TabsList>
+
+          {CATEGORIES.map((cat) => (
+            <TabsContent key={cat} value={cat}>
+              {isLoading ? (
+                <div className="text-center py-12">{t("products.loading")}</div>
+              ) : filteredProducts.length === 0 ? (
+                <div className="text-center py-12 text-gray-500">{t("products.noProducts")}</div>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {filteredProducts.map((product) => (
+                    <Card key={product.id}>
+                      <CardHeader>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1">
+                            <CardTitle className="text-lg">{getProductName(product)}</CardTitle>
+                            {product.image_url && (
+                              <div className="mt-2 w-full h-32 rounded-lg overflow-hidden bg-gray-100">
+                                <img
+                                  src={product.image_url || "/placeholder.svg"}
+                                  alt={getProductName(product)}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedProduct(product)
+                                setIsDialogOpen(true)
+                              }}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => setDeleteProduct(product)}>
+                              <Trash2 className="h-4 w-4 text-red-600" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        {getProductDescription(product) && (
+                          <p className="text-sm text-gray-600 mb-2">{getProductDescription(product)}</p>
+                        )}
+                        {getProductIngredients(product) && (
+                          <p className="text-xs text-gray-500 mb-3 italic">{getProductIngredients(product)}</p>
+                        )}
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <span className="text-2xl font-bold text-green-600">
+                              {product.currency} {product.price.toFixed(2)}
+                            </span>
+                            {product.price_family && (
+                              <span className="text-sm text-gray-500 ml-2">
+                                / {product.currency} {product.price_family.toFixed(2)} (50cm)
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+          ))}
+        </Tabs>
+
+        <ProductFormDialog
+          open={isDialogOpen}
+          onOpenChange={setIsDialogOpen}
+          product={selectedProduct}
+          onSuccess={fetchProducts}
+        />
+
+        <AlertDialog open={!!deleteProduct} onOpenChange={() => setDeleteProduct(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("products.deleteConfirm")}</AlertDialogTitle>
+              <AlertDialogDescription>{t("products.deleteConfirmDesc")}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("products.cancel")}</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
+                {t("products.delete")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </AdminLayout>
   )
