@@ -40,8 +40,11 @@ interface Product {
   display_order: number
 }
 
+const DEFAULT_CATEGORIES = ["PIZZAS", "BEBIDAS", "SALADA", "EXTRAS", "SOBREMESA"]
+
 export default function ProductsManagement() {
   const { t, language } = useAdminLanguage()
+
   const translations = t || {}
   const productsT = translations.products || {}
   const categoriesT = translations.categories || {}
@@ -62,8 +65,9 @@ export default function ProductsManagement() {
     try {
       const response = await fetch("/api/products")
       const data = await response.json()
-      setProducts(data.products)
+      setProducts(data.products || [])
     } catch (error) {
+      console.error("[v0] Error fetching products:", error)
       toast({
         title: productsT.error || "Error",
         description: productsT.loadError || "Failed to load products",
@@ -91,6 +95,7 @@ export default function ProductsManagement() {
 
       fetchProducts()
     } catch (error) {
+      console.error("[v0] Error deleting product:", error)
       toast({
         title: productsT.error || "Error",
         description: productsT.deleteError || "Failed to delete product",
@@ -134,10 +139,14 @@ export default function ProductsManagement() {
     }
   }
 
-  const CATEGORIES =
-    categoriesT && typeof categoriesT === "object"
-      ? Object.keys(categoriesT)
-      : ["PIZZAS", "BEBIDAS", "SALADA", "EXTRAS", "SOBREMESA"]
+  const CATEGORIES = DEFAULT_CATEGORIES
+
+  const getCategoryLabel = (cat: string) => {
+    if (categoriesT && typeof categoriesT === "object" && cat in categoriesT) {
+      return categoriesT[cat as keyof typeof categoriesT]
+    }
+    return cat
+  }
 
   const filteredProducts = products.filter((p) => p.category === activeCategory)
 
@@ -165,7 +174,7 @@ export default function ProductsManagement() {
           <TabsList className="grid w-full grid-cols-5">
             {CATEGORIES.map((cat) => (
               <TabsTrigger key={cat} value={cat}>
-                {categoriesT[cat as keyof typeof categoriesT] || cat}
+                {getCategoryLabel(cat)}
               </TabsTrigger>
             ))}
           </TabsList>
