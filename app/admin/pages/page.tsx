@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Plus, Edit, Trash2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { PageFormDialog } from "@/components/page-form-dialog"
+import { useAdminLanguage } from "@/contexts/admin-language-context"
 
 interface Page {
   id: number
@@ -18,8 +20,11 @@ interface Page {
 }
 
 export default function PagesManagement() {
+  const { t } = useAdminLanguage()
   const [pages, setPages] = useState<Page[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [selectedPage, setSelectedPage] = useState<Page | null>(null)
   const { toast } = useToast()
 
   useEffect(() => {
@@ -33,8 +38,8 @@ export default function PagesManagement() {
       setPages(data.pages)
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to load pages",
+        title: t("common.error"),
+        description: t("pageForm.failedToLoadPages"),
         variant: "destructive",
       })
     } finally {
@@ -43,22 +48,34 @@ export default function PagesManagement() {
   }
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this page?")) return
+    if (!confirm(t("pageForm.confirmDeletePage"))) return
 
     try {
-      await fetch(`/api/pages/${id}`, { method: "DELETE" })
+      const response = await fetch(`/api/pages/${id}`, { method: "DELETE" })
+      if (!response.ok) throw new Error("Failed to delete")
+
       toast({
-        title: "Success",
-        description: "Page deleted successfully",
+        title: t("common.success"),
+        description: t("pageForm.pageDeleted"),
       })
       fetchPages()
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to delete page",
+        title: t("common.error"),
+        description: t("pageForm.failedToDeletePage"),
         variant: "destructive",
       })
     }
+  }
+
+  const handleEdit = (page: Page) => {
+    setSelectedPage(page)
+    setDialogOpen(true)
+  }
+
+  const handleCreate = () => {
+    setSelectedPage(null)
+    setDialogOpen(true)
   }
 
   return (
@@ -66,17 +83,17 @@ export default function PagesManagement() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Pages Management</h1>
-            <p className="text-gray-500 mt-1">Manage your website pages and menu items</p>
+            <h1 className="text-3xl font-bold">{t("pageForm.pagesManagement")}</h1>
+            <p className="text-gray-500 mt-1">{t("pageForm.pagesManagementDescription")}</p>
           </div>
-          <Button className="bg-green-600 hover:bg-green-700">
+          <Button className="bg-green-600 hover:bg-green-700" onClick={handleCreate}>
             <Plus className="mr-2 h-4 w-4" />
-            Add Page
+            {t("pageForm.addPage")}
           </Button>
         </div>
 
         {isLoading ? (
-          <div className="text-center py-12">Loading...</div>
+          <div className="text-center py-12">{t("common.loading")}</div>
         ) : (
           <div className="grid gap-4">
             {pages.map((page) => (
@@ -93,9 +110,9 @@ export default function PagesManagement() {
                           page.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"
                         }`}
                       >
-                        {page.is_active ? "Active" : "Inactive"}
+                        {page.is_active ? t("pageForm.active") : t("pageForm.inactive")}
                       </span>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => handleEdit(page)}>
                         <Edit className="h-4 w-4" />
                       </Button>
                       <Button variant="outline" size="sm" onClick={() => handleDelete(page.id)}>
@@ -121,6 +138,8 @@ export default function PagesManagement() {
             ))}
           </div>
         )}
+
+        <PageFormDialog open={dialogOpen} onOpenChange={setDialogOpen} page={selectedPage} onSuccess={fetchPages} />
       </div>
     </AdminLayout>
   )
