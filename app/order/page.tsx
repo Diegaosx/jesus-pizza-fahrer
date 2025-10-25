@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Plus, Minus, MessageCircle } from "lucide-react"
 import { CheckoutDialog } from "@/components/checkout-dialog"
+import { CartBottomBar } from "@/components/cart-bottom-bar"
 
 interface Product {
   id: number
@@ -82,6 +83,21 @@ export default function OrderPage() {
     window.addEventListener("resize", checkMobile)
     return () => window.removeEventListener("resize", checkMobile)
   }, [])
+
+  useEffect(() => {
+    const savedCart = localStorage.getItem("cart")
+    if (savedCart) {
+      setCart(JSON.parse(savedCart))
+    }
+  }, [])
+
+  useEffect(() => {
+    if (cart.length > 0) {
+      localStorage.setItem("cart", JSON.stringify(cart))
+    } else {
+      localStorage.removeItem("cart")
+    }
+  }, [cart])
 
   const addToCart = (product: Product) => {
     setCart((prev) => {
@@ -254,7 +270,7 @@ export default function OrderPage() {
               )}
             </div>
 
-            <div className="hidden lg:block w-96 flex-shrink-0">
+            <div className={isMobile ? "hidden" : "lg:block w-96 flex-shrink-0"}>
               <div className="sticky top-8 bg-white rounded-lg shadow-lg p-6">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-2xl font-bold">{getTranslation(currentLang, "cart")}</h2>
@@ -326,6 +342,8 @@ export default function OrderPage() {
       </main>
 
       <Footer currentLang={currentLang} />
+
+      <CartBottomBar itemCount={getTotalItems()} total={getTotalPrice()} currentLang={currentLang} />
 
       <CheckoutDialog
         open={showCheckout}

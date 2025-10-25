@@ -1,8 +1,7 @@
 "use client"
 
 import type React from "react"
-
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   Dialog,
   DialogContent,
@@ -61,6 +60,7 @@ export function CheckoutDialog({
 }: CheckoutDialogProps) {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
   const [formData, setFormData] = useState({
     customerName: "",
     customerPhone: "",
@@ -70,6 +70,13 @@ export function CheckoutDialog({
     deliveryCity: "Oerlingen",
     notes: "",
   })
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent))
+    }
+    checkMobile()
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -115,7 +122,8 @@ export function CheckoutDialog({
       const { orderNumber } = await response.json()
 
       const message = generateWhatsAppMessage(orderNumber, formData, cartItems, total)
-      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
+      const whatsappBaseUrl = isMobile ? "https://api.whatsapp.com/send" : "https://web.whatsapp.com/send"
+      const whatsappUrl = `${whatsappBaseUrl}?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(message)}`
 
       // Open WhatsApp
       window.open(whatsappUrl, "_blank")
@@ -153,35 +161,35 @@ export function CheckoutDialog({
   }
 
   const generateWhatsAppMessage = (orderNumber: string, data: typeof formData, items: CartItem[], total: number) => {
-    let message = `🍕 *NOVO PEDIDO - JESUS PIZZAFAHRER* 🍕\n\n`
-    message += `📋 *Pedido:* #${orderNumber}\n\n`
-    message += `👤 *Cliente:* ${data.customerName}\n`
+    let message = `🍕 *NEUE BESTELLUNG - JESUS PIZZAFAHRER* 🍕\n\n`
+    message += `📋 *Bestellung:* #${orderNumber}\n\n`
+    message += `👤 *Kunde:* ${data.customerName}\n`
     message += `📱 *WhatsApp:* ${data.customerPhone}\n\n`
-    message += `📍 *Endereço de Entrega:*\n`
+    message += `📍 *Lieferadresse:*\n`
     message += `   ${data.deliveryStreet}, ${data.deliveryNumber}\n`
     if (data.deliveryNeighborhood) message += `   ${data.deliveryNeighborhood}\n`
     message += `   ${data.deliveryCity}\n\n`
     message += `━━━━━━━━━━━━━━━━━━━━\n\n`
-    message += `🛒 *ITENS DO PEDIDO:*\n\n`
+    message += `🛒 *BESTELLTE ARTIKEL:*\n\n`
 
     items.forEach((item, index) => {
       const emoji = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"][index] || "▪️"
       message += `${emoji} *${item.name}*\n`
-      message += `   Quantidade: ${item.quantity}x\n`
-      message += `   Preço: CHF ${(item.price * item.quantity).toFixed(2)}\n\n`
+      message += `   Menge: ${item.quantity}x\n`
+      message += `   Preis: CHF ${(item.price * item.quantity).toFixed(2)}\n\n`
     })
 
     message += `━━━━━━━━━━━━━━━━━━━━\n`
-    message += `💰 *TOTAL: CHF ${total.toFixed(2)}*\n`
+    message += `💰 *GESAMTBETRAG: CHF ${total.toFixed(2)}*\n`
     message += `━━━━━━━━━━━━━━━━━━━━\n\n`
 
     if (data.notes) {
-      message += `📝 *Observações:* ${data.notes}\n\n`
+      message += `📝 *Anmerkungen:* ${data.notes}\n\n`
     }
 
-    message += `⏰ *Horário:* Quinta e Sexta 17:30-21:00\n`
-    message += `📞 *Contato:* Telefone, SMS e WhatsApp\n\n`
-    message += `✅ *Por favor, confirme meu pedido!*`
+    message += `⏰ *Öffnungszeiten:* Donnerstag und Freitag 17:30-21:00 Uhr\n`
+    message += `📞 *Kontakt:* Telefon, SMS und WhatsApp\n\n`
+    message += `✅ *Bitte bestätigen Sie meine Bestellung!*`
 
     return message
   }
