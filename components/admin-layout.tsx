@@ -29,6 +29,36 @@ interface AdminLayoutProps {
   children: React.ReactNode
 }
 
+function SwitzerlandClock() {
+  const [time, setTime] = useState<string>("")
+
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date()
+      const formatter = new Intl.DateTimeFormat("de-CH", {
+        timeZone: "Europe/Zurich",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      })
+      setTime(formatter.format(now))
+    }
+
+    updateTime()
+    const interval = setInterval(updateTime, 1000)
+
+    return () => clearInterval(interval)
+  }, [])
+
+  return (
+    <div className="flex items-center gap-2 text-sm text-gray-600">
+      <span className="font-medium">Berna:</span>
+      <span className="font-mono">{time || "00:00:00"}</span>
+    </div>
+  )
+}
+
 export function AdminLayout({ children }: AdminLayoutProps) {
   const [user, setUser] = useState<{ name: string; email: string } | null>(null)
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
@@ -163,6 +193,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               <Menu className="h-5 w-5" />
             </Button>
             <div className="flex items-center gap-4">
+              <SwitzerlandClock />
               <Link href="/" target="_blank">
                 <Button variant="outline" size="sm">
                   View Site
