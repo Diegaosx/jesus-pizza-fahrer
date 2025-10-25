@@ -1,7 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { neon } from "@neondatabase/serverless"
-
-const sql = neon(process.env.DATABASE_URL!)
+import { query } from "@/lib/db"
 
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -9,15 +7,11 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     const { status } = body
     const orderId = params.id
 
-    await sql`
-      UPDATE orders
-      SET status = ${status}, updated_at = NOW()
-      WHERE id = ${orderId}
-    `
+    await query(`UPDATE orders SET status = $1, updated_at = NOW() WHERE id = $2`, [status, orderId])
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error("Error updating order:", error)
+    console.error("[v0] Error updating order:", error)
     return NextResponse.json({ error: "Failed to update order" }, { status: 500 })
   }
 }

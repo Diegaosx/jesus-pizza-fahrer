@@ -1,7 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { neon } from "@neondatabase/serverless"
-
-const sql = neon(process.env.DATABASE_URL!)
+import { query } from "@/lib/db"
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,8 +20,8 @@ export async function POST(request: NextRequest) {
     const orderNumber = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`
 
     // Insert order
-    const orderResult = await sql`
-      INSERT INTO orders (
+    const orderResult = await query(
+      `INSERT INTO orders (
         order_number,
         customer_name,
         customer_phone,
@@ -34,27 +32,28 @@ export async function POST(request: NextRequest) {
         total_amount,
         notes,
         status
-      ) VALUES (
-        ${orderNumber},
-        ${customerName},
-        ${customerPhone},
-        ${deliveryStreet},
-        ${deliveryNumber},
-        ${deliveryNeighborhood || ""},
-        ${deliveryCity},
-        ${totalAmount},
-        ${notes || ""},
-        'pending'
-      )
-      RETURNING id
-    `
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      RETURNING id`,
+      [
+        orderNumber,
+        customerName,
+        customerPhone,
+        deliveryStreet,
+        deliveryNumber,
+        deliveryNeighborhood || "",
+        deliveryCity,
+        totalAmount,
+        notes || "",
+        "pending",
+      ],
+    )
 
     const orderId = orderResult[0].id
 
     // Insert order items
     for (const item of items) {
-      await sql`
-        INSERT INTO order_items (
+      await query(
+        `INSERT INTO order_items (
           order_id,
           product_id,
           product_name_de,
@@ -62,21 +61,14 @@ export async function POST(request: NextRequest) {
           unit_price,
           size,
           total_price
-        ) VALUES (
-          ${orderId},
-          ${item.id},
-          ${item.name},
-          ${item.quantity},
-          ${item.price},
-          ${item.size || "32cm"},
-          ${item.price * item.quantity}
-        )
-      `
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [orderId, item.id, item.name, item.quantity, item.price, item.size || "32cm", item.price * item.quantity],
+      )
     }
 
     return NextResponse.json({ success: true, orderNumber, orderId })
   } catch (error) {
-    console.error("Error creating order:", error)
+    console.error("[v0] Error creating order:", error)
     return NextResponse.json({ error: "Failed to create order" }, { status: 500 })
   }
 }
@@ -86,10 +78,10 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const status = searchParams.get("status")
 
-    let query
+    let orders
     if (status) {
-      query = sql`
-        SELECT 
+      orders = await query(
+        `SELECT 
           o.*,
           json_agg(
             json_build_object(
@@ -103,13 +95,14 @@ export async function GET(request: NextRequest) {
           ) as items
         FROM orders o
         LEFT JOIN order_items oi ON o.id = oi.order_id
-        WHERE o.status = ${status}
+        WHERE o.status = $1
         GROUP BY o.id
-        ORDER BY o.created_at DESC
-      `
+        ORDER BY o.created_at DESC`,
+        [status],
+      )
     } else {
-      query = sql`
-        SELECT 
+      orders = await query(
+        `SELECT 
           o.*,
           json_agg(
             json_build_object(
@@ -124,15 +117,13 @@ export async function GET(request: NextRequest) {
         FROM orders o
         LEFT JOIN order_items oi ON o.id = oi.order_id
         GROUP BY o.id
-        ORDER BY o.created_at DESC
-      `
+        ORDER BY o.created_at DESC`,
+      )
     }
-
-    const orders = await query
 
     return NextResponse.json(orders)
   } catch (error) {
-    console.error("Error fetching orders:", error)
+    console.error("[v0] Error fetching orders:", error)
     return NextResponse.json({ error: "Failed to fetch orders" }, { status: 500 })
   }
 }
