@@ -159,167 +159,23 @@ export default function OrderPage() {
     <div className="min-h-screen flex flex-col">
       <Header currentLang={currentLang} onLanguageChange={setCurrentLang} />
 
-      <main
-        className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 relative"
+      <div
+        className="relative bg-red-600 bg-cover bg-center"
         style={{
-          background:
-            "linear-gradient(to bottom, #FBBF24 0%, #FBBF24 calc(100% - 120px), transparent calc(100% - 120px))",
+          backgroundImage: "url('/images/pizza-pattern-bg.jpg')",
         }}
       >
-        <div className="flex gap-6">
-          <div className="flex-1">
-            <h1 className="text-4xl font-bold text-gray-800 mb-8">{getTranslation(currentLang, "products")}</h1>
-
-            {isLoading ? (
-              <div className="text-center py-12">
-                <p className="text-gray-600">Laden...</p>
-              </div>
-            ) : (
-              <div className="space-y-12">
-                {categoryOrder.map((category) => {
-                  const categoryProducts = groupedProducts[category]
-                  if (!categoryProducts || categoryProducts.length === 0) return null
-
-                  return (
-                    <div key={category} className="space-y-6">
-                      <div className="border-b-4 border-red-600 pb-2">
-                        <h2 className="text-3xl font-bold text-gray-800">{categoryLabels[category][currentLang]}</h2>
-                        {category === "PIZZAS" && <p className="text-sm text-gray-700 mt-1">32cm / Familie 50cm</p>}
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-                        {categoryProducts.map((product) => (
-                          <Card key={product.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                            {product.image && product.image !== "/placeholder.svg?height=300&width=300" && (
-                              <div className="relative h-48 bg-gray-200">
-                                <Image
-                                  src={product.image || "/placeholder.svg"}
-                                  alt={product.name[currentLang]}
-                                  fill
-                                  className="object-cover"
-                                />
-                              </div>
-                            )}
-
-                            <CardHeader>
-                              <CardTitle className="text-lg">{product.name[currentLang]}</CardTitle>
-                            </CardHeader>
-
-                            <CardContent>
-                              {product.description[currentLang] && (
-                                <p className="text-gray-600 text-sm mb-2">{product.description[currentLang]}</p>
-                              )}
-                              {product.ingredients[currentLang] && (
-                                <p className="text-gray-500 text-xs mb-4 italic">{product.ingredients[currentLang]}</p>
-                              )}
-                              <div className="flex items-center justify-between">
-                                <div>
-                                  <span className="text-2xl font-bold text-red-600">
-                                    CHF {product.price.toFixed(2)}
-                                  </span>
-                                  {product.price_family && (
-                                    <span className="text-sm text-gray-600 ml-2">
-                                      / CHF {product.price_family.toFixed(2)} (50cm)
-                                    </span>
-                                  )}
-                                </div>
-                                <Button
-                                  onClick={() => addToCart(product)}
-                                  className="bg-green-600 hover:bg-green-700 text-white"
-                                >
-                                  <Plus className="h-4 w-4 mr-1" />
-                                  {getTranslation(currentLang, "addToCart")}
-                                </Button>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="hidden lg:block w-96 flex-shrink-0">
-            <div className="sticky top-8 bg-white rounded-lg shadow-lg p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold">{getTranslation(currentLang, "cart")}</h2>
-                {getTotalItems() > 0 && (
-                  <Badge className="h-8 w-8 rounded-full flex items-center justify-center bg-red-600 text-white">
-                    {getTotalItems()}
-                  </Badge>
-                )}
-              </div>
-
-              <div className="space-y-4 max-h-[calc(100vh-300px)] overflow-y-auto">
-                {cart.length === 0 ? (
-                  <div className="text-center py-12">
-                    <p className="text-gray-500">{getTranslation(currentLang, "emptyCart")}</p>
-                  </div>
-                ) : (
-                  <>
-                    {cart.map((item) => (
-                      <div key={item.id} className="flex items-center space-x-4 p-4 border rounded-lg">
-                        <div className="flex-1">
-                          <h4 className="font-bold">{item.name[currentLang]}</h4>
-                          <p className="text-sm text-gray-600">CHF {item.price.toFixed(2)}</p>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-8 w-8 bg-transparent"
-                            onClick={() => removeFromCart(item.id)}
-                          >
-                            <Minus className="h-4 w-4" />
-                          </Button>
-                          <span className="w-8 text-center font-bold">{item.quantity}</span>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-8 w-8 bg-transparent"
-                            onClick={() => addToCart(item)}
-                          >
-                            <Plus className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </>
-                )}
-              </div>
-
-              {cart.length > 0 && (
-                <div className="border-t pt-4 mt-4">
-                  <div className="flex justify-between items-center font-bold text-lg mb-4">
-                    <span>{getTranslation(currentLang, "total")}:</span>
-                    <span>CHF {getTotalPrice().toFixed(2)}</span>
-                  </div>
-                  <Button
-                    onClick={sendWhatsAppMessage}
-                    className="w-full bg-green-600 hover:bg-green-700 text-white font-bold"
-                    size="lg"
-                  >
-                    <MessageCircle className="h-4 w-4 mr-2" />
-                    {getTranslation(currentLang, "sendViaWhatsApp")}
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+          <h1 className="text-6xl md:text-7xl font-bold text-white tracking-wider">
+            {getTranslation(currentLang, "cart").toUpperCase()}
+          </h1>
         </div>
-      </main>
 
-      <div
-        className="relative h-32 bg-red-600 bg-cover bg-center"
-        style={{ backgroundImage: "url('/images/pizza-pattern-bg.jpg')" }}
-      >
-        <div className="absolute bottom-0 left-0 right-0 h-32 translate-y-full">
-          <svg viewBox="0 0 1200 120" className="w-full h-full" preserveAspectRatio="none">
+        {/* Wave divider at bottom */}
+        <div className="absolute bottom-0 left-0 right-0 translate-y-full">
+          <svg viewBox="0 0 1200 120" className="w-full h-24" preserveAspectRatio="none">
             <defs>
-              <pattern id="pizzaPatternOrder" x="0" y="0" width="100%" height="100%" patternUnits="userSpaceOnUse">
+              <pattern id="heroPattern" x="0" y="0" width="100%" height="100%" patternUnits="userSpaceOnUse">
                 <image
                   href="/images/pizza-pattern-bg.jpg"
                   x="0"
@@ -330,12 +186,159 @@ export default function OrderPage() {
                 />
               </pattern>
             </defs>
-            {/* Inverted wave - starts from top */}
-            <path d="M0,0 L0,40 Q300,80 600,40 T1200,40 L1200,0 Z" fill="#FBBF24" />
-            <path d="M0,40 Q300,80 600,40 T1200,40 L1200,120 L0,120 Z" fill="url(#pizzaPatternOrder)" />
+            <path d="M0,40 Q300,0 600,40 T1200,40 L1200,0 L0,0 Z" fill="url(#heroPattern)" />
           </svg>
         </div>
       </div>
+
+      <main className="flex-1 bg-yellow-400 pt-24 pb-8">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+          <div className="flex gap-6">
+            <div className="flex-1">
+              {isLoading ? (
+                <div className="text-center py-12">
+                  <p className="text-gray-600">Laden...</p>
+                </div>
+              ) : (
+                <div className="space-y-12">
+                  {categoryOrder.map((category) => {
+                    const categoryProducts = groupedProducts[category]
+                    if (!categoryProducts || categoryProducts.length === 0) return null
+
+                    return (
+                      <div key={category} className="space-y-6">
+                        <div className="border-b-4 border-red-600 pb-2">
+                          <h2 className="text-3xl font-bold text-gray-800">{categoryLabels[category][currentLang]}</h2>
+                          {category === "PIZZAS" && <p className="text-sm text-gray-700 mt-1">32cm / Familie 50cm</p>}
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                          {categoryProducts.map((product) => (
+                            <Card key={product.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                              {product.image && product.image !== "/placeholder.svg?height=300&width=300" && (
+                                <div className="relative h-48 bg-gray-200">
+                                  <Image
+                                    src={product.image || "/placeholder.svg"}
+                                    alt={product.name[currentLang]}
+                                    fill
+                                    className="object-cover"
+                                  />
+                                </div>
+                              )}
+
+                              <CardHeader>
+                                <CardTitle className="text-lg">{product.name[currentLang]}</CardTitle>
+                              </CardHeader>
+
+                              <CardContent>
+                                {product.description[currentLang] && (
+                                  <p className="text-gray-600 text-sm mb-2">{product.description[currentLang]}</p>
+                                )}
+                                {product.ingredients[currentLang] && (
+                                  <p className="text-gray-500 text-xs mb-4 italic">
+                                    {product.ingredients[currentLang]}
+                                  </p>
+                                )}
+                                <div className="flex items-center justify-between">
+                                  <div>
+                                    <span className="text-2xl font-bold text-red-600">
+                                      CHF {product.price.toFixed(2)}
+                                    </span>
+                                    {product.price_family && (
+                                      <span className="text-sm text-gray-600 ml-2">
+                                        / CHF {product.price_family.toFixed(2)} (50cm)
+                                      </span>
+                                    )}
+                                  </div>
+                                  <Button
+                                    onClick={() => addToCart(product)}
+                                    className="bg-green-600 hover:bg-green-700 text-white"
+                                  >
+                                    <Plus className="h-4 w-4 mr-1" />
+                                    {getTranslation(currentLang, "addToCart")}
+                                  </Button>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="hidden lg:block w-96 flex-shrink-0">
+              <div className="sticky top-8 bg-white rounded-lg shadow-lg p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-2xl font-bold">{getTranslation(currentLang, "cart")}</h2>
+                  {getTotalItems() > 0 && (
+                    <Badge className="h-8 w-8 rounded-full flex items-center justify-center bg-red-600 text-white">
+                      {getTotalItems()}
+                    </Badge>
+                  )}
+                </div>
+
+                <div className="space-y-4 max-h-[calc(100vh-300px)] overflow-y-auto">
+                  {cart.length === 0 ? (
+                    <div className="text-center py-12">
+                      <p className="text-gray-500">{getTranslation(currentLang, "emptyCart")}</p>
+                    </div>
+                  ) : (
+                    <>
+                      {cart.map((item) => (
+                        <div key={item.id} className="flex items-center space-x-4 p-4 border rounded-lg">
+                          <div className="flex-1">
+                            <h4 className="font-bold">{item.name[currentLang]}</h4>
+                            <p className="text-sm text-gray-600">CHF {item.price.toFixed(2)}</p>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="h-8 w-8 bg-transparent"
+                              onClick={() => removeFromCart(item.id)}
+                            >
+                              <Minus className="h-4 w-4" />
+                            </Button>
+                            <span className="w-8 text-center font-bold">{item.quantity}</span>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="h-8 w-8 bg-transparent"
+                              onClick={() => addToCart(item)}
+                            >
+                              <Plus className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </div>
+
+                {cart.length > 0 && (
+                  <div className="border-t pt-4 mt-4">
+                    <div className="flex justify-between items-center font-bold text-lg mb-4">
+                      <span>{getTranslation(currentLang, "total")}:</span>
+                      <span>CHF {getTotalPrice().toFixed(2)}</span>
+                    </div>
+                    <Button
+                      onClick={sendWhatsAppMessage}
+                      className="w-full bg-green-600 hover:bg-green-700 text-white font-bold"
+                      size="lg"
+                    >
+                      <MessageCircle className="h-4 w-4 mr-2" />
+                      {getTranslation(currentLang, "sendViaWhatsApp")}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
 
       <Footer currentLang={currentLang} />
     </div>
