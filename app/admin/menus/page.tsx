@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Plus, Edit, Trash2, Save, ImageIcon } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useAdminLanguage } from "@/contexts/admin-language-context"
 
 interface MenuItem {
   id: number
@@ -36,6 +37,7 @@ interface PageSection {
 }
 
 export default function MenusManagement() {
+  const { t } = useAdminLanguage()
   const [menuItems, setMenuItems] = useState<MenuItem[]>([])
   const [sections, setSections] = useState<Record<string, PageSection>>({})
   const [isLoading, setIsLoading] = useState(true)
@@ -71,8 +73,8 @@ export default function MenusManagement() {
     } catch (error) {
       console.error("[v0] Error fetching data:", error)
       toast({
-        title: "Error",
-        description: "Failed to load menu data",
+        title: t.menus.error,
+        description: t.menus.updateError,
         variant: "destructive",
       })
     } finally {
@@ -103,16 +105,16 @@ export default function MenusManagement() {
       if (!response.ok) throw new Error("Failed to update")
 
       toast({
-        title: "Success",
-        description: "Section updated successfully",
+        title: t.menus.success,
+        description: t.menus.sectionUpdated,
       })
 
       fetchData()
     } catch (error) {
       console.error("[v0] Error updating section:", error)
       toast({
-        title: "Error",
-        description: "Failed to update section",
+        title: t.menus.error,
+        description: t.menus.updateError,
         variant: "destructive",
       })
     }
@@ -129,8 +131,8 @@ export default function MenusManagement() {
       if (!response.ok) throw new Error("Failed to update")
 
       toast({
-        title: "Success",
-        description: "Menu item updated successfully",
+        title: t.menus.success,
+        description: t.menus.itemUpdated,
       })
 
       setEditingItem(null)
@@ -138,8 +140,8 @@ export default function MenusManagement() {
     } catch (error) {
       console.error("[v0] Error updating menu item:", error)
       toast({
-        title: "Error",
-        description: "Failed to update menu item",
+        title: t.menus.error,
+        description: t.menus.updateError,
         variant: "destructive",
       })
     }
@@ -148,8 +150,8 @@ export default function MenusManagement() {
   const handleCreateMenuItem = async () => {
     if (!newItem?.name_de || !newItem?.price || !newItem?.ingredients_de) {
       toast({
-        title: "Error",
-        description: "Please fill in all required fields (at least German)",
+        title: t.menus.error,
+        description: t.menus.fillRequired,
         variant: "destructive",
       })
       return
@@ -170,8 +172,8 @@ export default function MenusManagement() {
       if (!response.ok) throw new Error("Failed to create")
 
       toast({
-        title: "Success",
-        description: "Menu item created successfully",
+        title: t.menus.success,
+        description: t.menus.itemCreated,
       })
 
       setNewItem(null)
@@ -179,31 +181,31 @@ export default function MenusManagement() {
     } catch (error) {
       console.error("[v0] Error creating menu item:", error)
       toast({
-        title: "Error",
-        description: "Failed to create menu item",
+        title: t.menus.error,
+        description: t.menus.updateError,
         variant: "destructive",
       })
     }
   }
 
   const handleDeleteMenuItem = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this menu item?")) return
+    if (!confirm(t.menus.deleteConfirm)) return
 
     try {
       const response = await fetch(`/api/menu-items/${id}`, { method: "DELETE" })
       if (!response.ok) throw new Error("Failed to delete")
 
       toast({
-        title: "Success",
-        description: "Menu item deleted successfully",
+        title: t.menus.success,
+        description: t.menus.itemDeleted,
       })
 
       fetchData()
     } catch (error) {
       console.error("[v0] Error deleting menu item:", error)
       toast({
-        title: "Error",
-        description: "Failed to delete menu item",
+        title: t.menus.error,
+        description: t.menus.updateError,
         variant: "destructive",
       })
     }
@@ -214,7 +216,7 @@ export default function MenusManagement() {
   if (isLoading) {
     return (
       <AdminLayout>
-        <div className="text-center py-12">Loading...</div>
+        <div className="text-center py-12">{t.menus.loading}</div>
       </AdminLayout>
     )
   }
@@ -223,14 +225,14 @@ export default function MenusManagement() {
     <AdminLayout>
       <div className="space-y-8">
         <div>
-          <h1 className="text-3xl font-bold">Menüs Page Management</h1>
-          <p className="text-gray-500 mt-1">Manage the Menüs page content and menu items</p>
+          <h1 className="text-3xl font-bold">{t.menus.title}</h1>
+          <p className="text-gray-500 mt-1">{t.menus.subtitle}</p>
         </div>
 
         {/* Page Sections */}
         <Card>
           <CardHeader>
-            <CardTitle>Page Sections</CardTitle>
+            <CardTitle>{t.menus.pageSections}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Language Tabs for Page Sections */}
@@ -244,7 +246,7 @@ export default function MenusManagement() {
               <TabsContent value={currentLang} className="space-y-6 mt-6">
                 {/* Hero Title */}
                 <div>
-                  <Label>Hero Title (MENÜS)</Label>
+                  <Label>{t.menus.heroTitle}</Label>
                   <Input
                     value={getSection("hero_title")[`content_text_${currentLang}`] || ""}
                     onChange={(e) => {
@@ -262,7 +264,7 @@ export default function MenusManagement() {
 
                 {/* Hero Subtitle */}
                 <div>
-                  <Label>Hero Subtitle (PIZZA)</Label>
+                  <Label>{t.menus.heroSubtitle}</Label>
                   <Input
                     value={getSection("hero_subtitle")[`content_text_${currentLang}`] || ""}
                     onChange={(e) => {
@@ -280,7 +282,7 @@ export default function MenusManagement() {
 
                 {/* Footer Text */}
                 <div>
-                  <Label>Footer Text (EN GUETE!)</Label>
+                  <Label>{t.menus.footerText}</Label>
                   <Input
                     value={getSection("footer_text")[`content_text_${currentLang}`] || ""}
                     onChange={(e) => {
@@ -302,12 +304,14 @@ export default function MenusManagement() {
             <div className="space-y-3">
               <Label className="flex items-center gap-2">
                 <ImageIcon className="h-4 w-4" />
-                Hero Images (3 vertical images at top)
+                {t.menus.heroImages}
               </Label>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[1, 2, 3].map((num) => (
                   <div key={num}>
-                    <Label className="text-xs text-gray-500">Image {num}</Label>
+                    <Label className="text-xs text-gray-500">
+                      {t.menus.image} {num}
+                    </Label>
                     <Input
                       placeholder={`/images/menus/pizz${num}_vertical.jpg`}
                       value={getSection("hero_images")[`image_url_${num}`] || ""}
@@ -331,12 +335,14 @@ export default function MenusManagement() {
             <div className="space-y-3">
               <Label className="flex items-center gap-2">
                 <ImageIcon className="h-4 w-4" />
-                Side Images (images in yellow section)
+                {t.menus.sideImages}
               </Label>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[1, 2].map((num) => (
                   <div key={num}>
-                    <Label className="text-xs text-gray-500">Side Image {num}</Label>
+                    <Label className="text-xs text-gray-500">
+                      {t.menus.sideImage} {num}
+                    </Label>
                     <Input
                       placeholder={`/images/menus/pizz${num + 3}_vertical.jpg`}
                       value={getSection("side_images")[`image_url_${num}`] || ""}
@@ -362,10 +368,12 @@ export default function MenusManagement() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Menu Items (Pizzas) - {menuItems.length} items</CardTitle>
+              <CardTitle>
+                {t.menus.menuItems} - {menuItems.length} {t.menus.items}
+              </CardTitle>
               <Button className="bg-green-600 hover:bg-green-700" onClick={() => setNewItem({})}>
                 <Plus className="mr-2 h-4 w-4" />
-                Add Item
+                {t.menus.addItem}
               </Button>
             </div>
           </CardHeader>
@@ -384,7 +392,7 @@ export default function MenusManagement() {
                       <TabsContent value="de" className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <Label>Name (DE) *</Label>
+                            <Label>{t.menus.name} (DE) *</Label>
                             <Input
                               placeholder="e.g., Margherita"
                               value={newItem.name_de || ""}
@@ -392,7 +400,7 @@ export default function MenusManagement() {
                             />
                           </div>
                           <div>
-                            <Label>Price (CHF) *</Label>
+                            <Label>{t.menus.price} (CHF) *</Label>
                             <Input
                               type="number"
                               step="0.01"
@@ -403,7 +411,7 @@ export default function MenusManagement() {
                           </div>
                         </div>
                         <div>
-                          <Label>Ingredients (DE) *</Label>
+                          <Label>{t.menus.ingredients} (DE) *</Label>
                           <Textarea
                             placeholder="e.g., Tomatensauce, Mozzarella, Oregano"
                             value={newItem.ingredients_de || ""}
@@ -415,7 +423,7 @@ export default function MenusManagement() {
 
                       <TabsContent value="en" className="space-y-4">
                         <div>
-                          <Label>Name (EN)</Label>
+                          <Label>{t.menus.name} (EN)</Label>
                           <Input
                             placeholder="e.g., Margherita"
                             value={newItem.name_en || ""}
@@ -423,7 +431,7 @@ export default function MenusManagement() {
                           />
                         </div>
                         <div>
-                          <Label>Ingredients (EN)</Label>
+                          <Label>{t.menus.ingredients} (EN)</Label>
                           <Textarea
                             placeholder="e.g., Tomato sauce, Mozzarella, Oregano"
                             value={newItem.ingredients_en || ""}
@@ -435,7 +443,7 @@ export default function MenusManagement() {
 
                       <TabsContent value="pt" className="space-y-4">
                         <div>
-                          <Label>Name (PT)</Label>
+                          <Label>{t.menus.name} (PT)</Label>
                           <Input
                             placeholder="e.g., Margherita"
                             value={newItem.name_pt || ""}
@@ -443,7 +451,7 @@ export default function MenusManagement() {
                           />
                         </div>
                         <div>
-                          <Label>Ingredients (PT)</Label>
+                          <Label>{t.menus.ingredients} (PT)</Label>
                           <Textarea
                             placeholder="e.g., Molho de tomate, Mozzarella, Orégano"
                             value={newItem.ingredients_pt || ""}
@@ -457,10 +465,10 @@ export default function MenusManagement() {
                     <div className="flex gap-2 mt-4">
                       <Button onClick={handleCreateMenuItem} className="bg-green-600">
                         <Save className="mr-2 h-4 w-4" />
-                        Create
+                        {t.menus.create}
                       </Button>
                       <Button variant="outline" onClick={() => setNewItem(null)}>
-                        Cancel
+                        {t.menus.cancel}
                       </Button>
                     </div>
                   </CardContent>
@@ -481,14 +489,14 @@ export default function MenusManagement() {
                         <TabsContent value="de" className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <Label>Name (DE)</Label>
+                              <Label>{t.menus.name} (DE)</Label>
                               <Input
                                 value={editingItem.name_de || ""}
                                 onChange={(e) => setEditingItem({ ...editingItem, name_de: e.target.value })}
                               />
                             </div>
                             <div>
-                              <Label>Price (CHF)</Label>
+                              <Label>{t.menus.price} (CHF)</Label>
                               <Input
                                 type="number"
                                 step="0.01"
@@ -500,7 +508,7 @@ export default function MenusManagement() {
                             </div>
                           </div>
                           <div>
-                            <Label>Ingredients (DE)</Label>
+                            <Label>{t.menus.ingredients} (DE)</Label>
                             <Textarea
                               value={editingItem.ingredients_de || ""}
                               onChange={(e) => setEditingItem({ ...editingItem, ingredients_de: e.target.value })}
@@ -511,14 +519,14 @@ export default function MenusManagement() {
 
                         <TabsContent value="en" className="space-y-4">
                           <div>
-                            <Label>Name (EN)</Label>
+                            <Label>{t.menus.name} (EN)</Label>
                             <Input
                               value={editingItem.name_en || ""}
                               onChange={(e) => setEditingItem({ ...editingItem, name_en: e.target.value })}
                             />
                           </div>
                           <div>
-                            <Label>Ingredients (EN)</Label>
+                            <Label>{t.menus.ingredients} (EN)</Label>
                             <Textarea
                               value={editingItem.ingredients_en || ""}
                               onChange={(e) => setEditingItem({ ...editingItem, ingredients_en: e.target.value })}
@@ -529,14 +537,14 @@ export default function MenusManagement() {
 
                         <TabsContent value="pt" className="space-y-4">
                           <div>
-                            <Label>Name (PT)</Label>
+                            <Label>{t.menus.name} (PT)</Label>
                             <Input
                               value={editingItem.name_pt || ""}
                               onChange={(e) => setEditingItem({ ...editingItem, name_pt: e.target.value })}
                             />
                           </div>
                           <div>
-                            <Label>Ingredients (PT)</Label>
+                            <Label>{t.menus.ingredients} (PT)</Label>
                             <Textarea
                               value={editingItem.ingredients_pt || ""}
                               onChange={(e) => setEditingItem({ ...editingItem, ingredients_pt: e.target.value })}
@@ -548,10 +556,10 @@ export default function MenusManagement() {
                         <div className="flex gap-2">
                           <Button onClick={() => handleUpdateMenuItem(editingItem)} className="bg-green-600">
                             <Save className="mr-2 h-4 w-4" />
-                            Save
+                            {t.menus.save}
                           </Button>
                           <Button variant="outline" onClick={() => setEditingItem(null)}>
-                            Cancel
+                            {t.menus.cancel}
                           </Button>
                         </div>
                       </Tabs>
@@ -582,7 +590,7 @@ export default function MenusManagement() {
 
               {menuItems.length === 0 && !newItem && (
                 <div className="text-center py-12 text-gray-500">
-                  <p>No menu items yet. Click "Add Item" to create your first pizza!</p>
+                  <p>{t.menus.noItems}</p>
                 </div>
               )}
             </div>

@@ -40,7 +40,7 @@ interface Product {
   display_order: number
 }
 
-const CATEGORIES = ["PIZZAS", "BEBIDAS", "SALADA", "EXTRAS", "SOBREMESA"]
+// const CATEGORIES = ["PIZZAS", "BEBIDAS", "SALADA", "EXTRAS", "SOBREMESA"]
 
 export default function ProductsManagement() {
   const { t, language } = useAdminLanguage()
@@ -132,6 +132,9 @@ export default function ProductsManagement() {
     }
   }
 
+  // Use translated category names
+  const CATEGORIES = Object.keys(t.categories)
+
   const filteredProducts = products.filter((p) => p.category === activeCategory)
 
   return (
@@ -158,7 +161,7 @@ export default function ProductsManagement() {
           <TabsList className="grid w-full grid-cols-5">
             {CATEGORIES.map((cat) => (
               <TabsTrigger key={cat} value={cat}>
-                {cat}
+                {t.categories[cat as keyof typeof t.categories]}
               </TabsTrigger>
             ))}
           </TabsList>

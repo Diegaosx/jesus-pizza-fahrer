@@ -43,15 +43,6 @@ const STATUS_COLORS = {
   cancelled: "bg-red-100 text-red-800",
 }
 
-const STATUS_LABELS = {
-  pending: "Pendente",
-  confirmed: "Confirmado",
-  preparing: "Preparando",
-  delivering: "Em entrega",
-  completed: "Concluído",
-  cancelled: "Cancelado",
-}
-
 export default function OrdersManagement() {
   const { t } = useAdminLanguage()
   const [orders, setOrders] = useState<Order[]>([])
@@ -92,15 +83,15 @@ export default function OrdersManagement() {
       if (!response.ok) throw new Error("Update failed")
 
       toast({
-        title: "Status atualizado",
-        description: "O status do pedido foi atualizado com sucesso",
+        title: t.orders.statusUpdated,
+        description: t.orders.statusUpdatedDesc,
       })
 
       fetchOrders()
     } catch (error) {
       toast({
-        title: "Erro",
-        description: "Falha ao atualizar status",
+        title: t.common.error,
+        description: t.orders.updateError,
         variant: "destructive",
       })
     }
@@ -122,29 +113,29 @@ export default function OrdersManagement() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Gerenciar Pedidos</h1>
-            <p className="text-gray-500 mt-1">Visualize e gerencie todos os pedidos recebidos</p>
+            <h1 className="text-3xl font-bold">{t.orders.title}</h1>
+            <p className="text-gray-500 mt-1">{t.orders.subtitle}</p>
           </div>
           <Select value={filterStatus} onValueChange={setFilterStatus}>
             <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="Filtrar por status" />
+              <SelectValue placeholder={t.orders.filterStatus} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos os pedidos</SelectItem>
-              <SelectItem value="pending">Pendentes</SelectItem>
-              <SelectItem value="confirmed">Confirmados</SelectItem>
-              <SelectItem value="preparing">Preparando</SelectItem>
-              <SelectItem value="delivering">Em entrega</SelectItem>
-              <SelectItem value="completed">Concluídos</SelectItem>
-              <SelectItem value="cancelled">Cancelados</SelectItem>
+              <SelectItem value="all">{t.orders.allOrders}</SelectItem>
+              <SelectItem value="pending">{t.orders.pending}</SelectItem>
+              <SelectItem value="confirmed">{t.orders.confirmed}</SelectItem>
+              <SelectItem value="preparing">{t.orders.preparing}</SelectItem>
+              <SelectItem value="delivering">{t.orders.delivering}</SelectItem>
+              <SelectItem value="completed">{t.orders.completed}</SelectItem>
+              <SelectItem value="cancelled">{t.orders.cancelled}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         {isLoading ? (
-          <div className="text-center py-12">Carregando pedidos...</div>
+          <div className="text-center py-12">{t.orders.loading}</div>
         ) : orders.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">Nenhum pedido encontrado</div>
+          <div className="text-center py-12 text-gray-500">{t.orders.noOrders}</div>
         ) : (
           <div className="grid gap-6">
             {orders.map((order) => (
@@ -152,7 +143,9 @@ export default function OrdersManagement() {
                 <CardHeader className="bg-gray-50 border-b">
                   <div className="flex items-center justify-between">
                     <div>
-                      <CardTitle className="text-xl">Pedido #{order.order_number}</CardTitle>
+                      <CardTitle className="text-xl">
+                        {t.orders.order} #{order.order_number}
+                      </CardTitle>
                       <div className="flex items-center gap-2 mt-2 text-sm text-gray-600">
                         <Calendar className="h-4 w-4" />
                         {formatDate(order.created_at)}
@@ -160,19 +153,19 @@ export default function OrdersManagement() {
                     </div>
                     <div className="flex flex-col items-end gap-2">
                       <Badge className={STATUS_COLORS[order.status as keyof typeof STATUS_COLORS]}>
-                        {STATUS_LABELS[order.status as keyof typeof STATUS_LABELS]}
+                        {t.orders[order.status as keyof typeof t.orders] as string}
                       </Badge>
                       <Select value={order.status} onValueChange={(value) => updateOrderStatus(order.id, value)}>
                         <SelectTrigger className="w-[160px]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="pending">Pendente</SelectItem>
-                          <SelectItem value="confirmed">Confirmado</SelectItem>
-                          <SelectItem value="preparing">Preparando</SelectItem>
-                          <SelectItem value="delivering">Em entrega</SelectItem>
-                          <SelectItem value="completed">Concluído</SelectItem>
-                          <SelectItem value="cancelled">Cancelado</SelectItem>
+                          <SelectItem value="pending">{t.orders.pending}</SelectItem>
+                          <SelectItem value="confirmed">{t.orders.confirmed}</SelectItem>
+                          <SelectItem value="preparing">{t.orders.preparing}</SelectItem>
+                          <SelectItem value="delivering">{t.orders.delivering}</SelectItem>
+                          <SelectItem value="completed">{t.orders.completed}</SelectItem>
+                          <SelectItem value="cancelled">{t.orders.cancelled}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -185,14 +178,14 @@ export default function OrdersManagement() {
                       <div>
                         <h3 className="font-semibold mb-3 flex items-center gap-2">
                           <Phone className="h-4 w-4" />
-                          Informações do Cliente
+                          {t.orders.customerInfo}
                         </h3>
                         <div className="space-y-2 text-sm">
                           <p>
-                            <span className="font-medium">Nome:</span> {order.customer_name}
+                            <span className="font-medium">{t.orders.name}:</span> {order.customer_name}
                           </p>
                           <p>
-                            <span className="font-medium">WhatsApp:</span>{" "}
+                            <span className="font-medium">{t.orders.whatsapp}:</span>{" "}
                             <a
                               href={`https://wa.me/${order.customer_phone.replace(/\D/g, "")}`}
                               target="_blank"
@@ -208,7 +201,7 @@ export default function OrdersManagement() {
                       <div>
                         <h3 className="font-semibold mb-3 flex items-center gap-2">
                           <MapPin className="h-4 w-4" />
-                          Endereço de Entrega
+                          {t.orders.deliveryAddress}
                         </h3>
                         <div className="text-sm space-y-1">
                           <p>
@@ -221,7 +214,7 @@ export default function OrdersManagement() {
 
                       {order.notes && (
                         <div>
-                          <h3 className="font-semibold mb-2">Observações</h3>
+                          <h3 className="font-semibold mb-2">{t.orders.observations}</h3>
                           <p className="text-sm text-gray-600">{order.notes}</p>
                         </div>
                       )}
@@ -231,7 +224,7 @@ export default function OrdersManagement() {
                     <div>
                       <h3 className="font-semibold mb-3 flex items-center gap-2">
                         <Package className="h-4 w-4" />
-                        Itens do Pedido
+                        {t.orders.orderItems}
                       </h3>
                       <div className="space-y-3">
                         {order.items.map((item) => (
@@ -243,7 +236,9 @@ export default function OrdersManagement() {
                               </p>
                             </div>
                             <div className="text-right">
-                              <p className="text-sm text-gray-600">Qtd: {item.quantity}</p>
+                              <p className="text-sm text-gray-600">
+                                {t.orders.quantity}: {item.quantity}
+                              </p>
                               <p className="font-semibold">CHF {Number(item.total_price).toFixed(2)}</p>
                             </div>
                           </div>
@@ -254,7 +249,7 @@ export default function OrdersManagement() {
                         <div className="flex items-center justify-between">
                           <span className="text-lg font-semibold flex items-center gap-2">
                             <DollarSign className="h-5 w-5" />
-                            Total
+                            {t.orders.total}
                           </span>
                           <span className="text-2xl font-bold text-green-600">
                             CHF {Number(order.total_amount).toFixed(2)}
