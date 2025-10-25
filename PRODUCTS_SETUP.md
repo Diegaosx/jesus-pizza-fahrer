@@ -1,19 +1,25 @@
 # Configuração de Produtos / Products Setup
 
-## Executar Scripts SQL / Run SQL Scripts
+## ⚠️ IMPORTANTE: Executar Scripts SQL na Ordem Correta
 
-Execute os scripts SQL na ordem para criar a tabela de produtos e inserir os dados iniciais:
-
-### 1. Criar Tabela de Produtos / Create Products Table
+### 1. Migrar/Criar Tabela de Produtos / Migrate/Create Products Table
 \`\`\`bash
 # No Railway, vá para a aba "Data" do seu banco PostgreSQL
-# Execute o script: scripts/004_create_products_table.sql
+# Execute PRIMEIRO o script de migração: scripts/004_migrate_products_table.sql
+# Este script irá dropar e recriar a tabela com a estrutura correta
 \`\`\`
 
 ### 2. Inserir Produtos Iniciais / Insert Initial Products
 \`\`\`bash
-# Execute o script: scripts/005_insert_initial_products.sql
+# DEPOIS execute o script de inserção: scripts/005_insert_initial_products.sql
+# Este script irá inserir todos os 40+ produtos (pizzas, bebidas, saladas, extras, sobremesas)
 \`\`\`
+
+## Por que usar o script de migração? / Why use the migration script?
+
+Se você receber o erro: `column "ingredients_de" of relation "products" does not exist`
+
+Isso significa que a tabela `products` já existe mas não tem todas as colunas necessárias. O script `004_migrate_products_table.sql` resolve isso dropando e recriando a tabela com a estrutura completa.
 
 ## Categorias de Produtos / Product Categories
 
