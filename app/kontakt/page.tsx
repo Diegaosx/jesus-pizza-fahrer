@@ -43,16 +43,62 @@ export default function KontaktPage() {
 
   const fetchContent = async () => {
     try {
-      const response = await fetch(`/api/page-content?page=kontakt&lang=${currentLang}`)
+      const response = await fetch(`/api/contact-content?lang=${currentLang}`)
       if (response.ok) {
         const data = await response.json()
-        setContent(data)
+        setContent(data as ContactContent)
+      } else {
+        console.error("[v0] Failed to fetch contact content")
+        setDefaultContent()
       }
     } catch (error) {
       console.error("[v0] Error fetching contact content:", error)
+      setDefaultContent()
     } finally {
       setLoading(false)
     }
+  }
+
+  const setDefaultContent = () => {
+    const defaults: Record<Language, ContactContent> = {
+      de: {
+        title: "KONTAKT",
+        contact_name: "CARLOS DE JESUS",
+        contact_phone: "Mobil: 076 593 11 27",
+        contact_email: "info@jesuspizzafahrer.ch",
+        form_name_label: "Name",
+        form_email_label: "Email",
+        form_message_label: "Mitteilung",
+        form_submit_button: "SENDEN",
+        form_success_message: "Nachricht erfolgreich gesendet!",
+        form_error_message: "Fehler beim Senden der Nachricht.",
+      },
+      en: {
+        title: "CONTACT",
+        contact_name: "CARLOS DE JESUS",
+        contact_phone: "Mobile: 076 593 11 27",
+        contact_email: "info@jesuspizzafahrer.ch",
+        form_name_label: "Name",
+        form_email_label: "Email",
+        form_message_label: "Message",
+        form_submit_button: "SEND",
+        form_success_message: "Message sent successfully!",
+        form_error_message: "Error sending message.",
+      },
+      pt: {
+        title: "CONTATO",
+        contact_name: "CARLOS DE JESUS",
+        contact_phone: "Celular: 076 593 11 27",
+        contact_email: "info@jesuspizzafahrer.ch",
+        form_name_label: "Nome",
+        form_email_label: "Email",
+        form_message_label: "Mensagem",
+        form_submit_button: "ENVIAR",
+        form_success_message: "Mensagem enviada com sucesso!",
+        form_error_message: "Erro ao enviar mensagem.",
+      },
+    }
+    setContent(defaults[currentLang])
   }
 
   const handleSubmit = async (e: React.FormEvent) => {

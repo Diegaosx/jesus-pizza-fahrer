@@ -48,7 +48,7 @@ export default function AdminKontaktPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const { toast } = useToast()
-  const { language, t } = useAdminLanguage()
+  const { t } = useAdminLanguage()
 
   useEffect(() => {
     fetchContent()
@@ -56,16 +56,55 @@ export default function AdminKontaktPage() {
 
   const fetchContent = async () => {
     try {
-      const response = await fetch("/api/page-content?page=kontakt")
+      const response = await fetch("/api/admin/contact-content")
       if (response.ok) {
         const data = await response.json()
         setContent(data)
+      } else {
+        console.error("[v0] Failed to fetch contact content")
+        setDefaultContent()
       }
     } catch (error) {
       console.error("[v0] Error fetching contact content:", error)
+      setDefaultContent()
     } finally {
       setLoading(false)
     }
+  }
+
+  const setDefaultContent = () => {
+    setContent({
+      title_de: "KONTAKT",
+      title_en: "CONTACT",
+      title_pt: "CONTATO",
+      contact_name_de: "CARLOS DE JESUS",
+      contact_name_en: "CARLOS DE JESUS",
+      contact_name_pt: "CARLOS DE JESUS",
+      contact_phone_de: "Mobil: 076 593 11 27",
+      contact_phone_en: "Mobile: 076 593 11 27",
+      contact_phone_pt: "Celular: 076 593 11 27",
+      contact_email_de: "info@jesuspizzafahrer.ch",
+      contact_email_en: "info@jesuspizzafahrer.ch",
+      contact_email_pt: "info@jesuspizzafahrer.ch",
+      form_name_label_de: "Name",
+      form_name_label_en: "Name",
+      form_name_label_pt: "Nome",
+      form_email_label_de: "Email",
+      form_email_label_en: "Email",
+      form_email_label_pt: "Email",
+      form_message_label_de: "Mitteilung",
+      form_message_label_en: "Message",
+      form_message_label_pt: "Mensagem",
+      form_submit_button_de: "SENDEN",
+      form_submit_button_en: "SEND",
+      form_submit_button_pt: "ENVIAR",
+      form_success_message_de: "Nachricht erfolgreich gesendet!",
+      form_success_message_en: "Message sent successfully!",
+      form_success_message_pt: "Mensagem enviada com sucesso!",
+      form_error_message_de: "Fehler beim Senden der Nachricht.",
+      form_error_message_en: "Error sending message.",
+      form_error_message_pt: "Erro ao enviar mensagem.",
+    })
   }
 
   const handleSave = async () => {
@@ -73,13 +112,10 @@ export default function AdminKontaktPage() {
     setSaving(true)
 
     try {
-      const response = await fetch("/api/page-content", {
+      const response = await fetch("/api/admin/contact-content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          page: "kontakt",
-          content,
-        }),
+        body: JSON.stringify(content),
       })
 
       if (response.ok) {
@@ -116,7 +152,7 @@ export default function AdminKontaktPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">{t?.menus?.title || "Contact Page Management"}</h1>
+          <h1 className="text-3xl font-bold">Contact Page Management</h1>
           <p className="text-gray-500 mt-1">Manage contact page content in all languages</p>
         </div>
 
@@ -132,7 +168,7 @@ export default function AdminKontaktPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Page Title</CardTitle>
-                  <CardDescription>Main page title</CardDescription>
+                  <CardDescription>Main page title displayed in the hero section</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Input
@@ -146,7 +182,7 @@ export default function AdminKontaktPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Contact Information</CardTitle>
-                  <CardDescription>Display contact details</CardDescription>
+                  <CardDescription>Display contact details on the left side</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
