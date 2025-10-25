@@ -10,17 +10,20 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
+import { AlertCircle } from "lucide-react"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const router = useRouter()
   const { toast } = useToast()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
+    setError(null)
 
     console.log("[v0] Login form submitted")
     console.log("[v0] Email:", email)
@@ -40,21 +43,25 @@ export default function LoginPage() {
       console.log("[v0] Response data:", data)
 
       if (!response.ok) {
-        throw new Error(data.error || "Login failed")
+        const errorMessage = data.error || "Login failed"
+        setError(errorMessage)
+        throw new Error(errorMessage)
       }
 
       toast({
-        title: "Login successful",
+        title: "Login successful!",
         description: `Welcome back, ${data.user.name}!`,
       })
 
       console.log("[v0] Redirecting to /admin...")
-      router.push("/admin")
+      setTimeout(() => {
+        router.push("/admin")
+      }, 500)
     } catch (error) {
       console.error("[v0] Login error:", error)
       toast({
         title: "Login failed",
-        description: error instanceof Error ? error.message : "Invalid credentials",
+        description: error instanceof Error ? error.message : "Invalid credentials. Please try again.",
         variant: "destructive",
       })
     } finally {
@@ -81,6 +88,12 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="flex items-center gap-2 p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md">
+                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input

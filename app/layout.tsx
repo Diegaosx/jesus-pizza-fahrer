@@ -1,6 +1,7 @@
 import type React from "react"
 import type { Metadata } from "next"
 import "./globals.css"
+import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
   title: "JESUS PIZZAFAHRER - HOLZOFENPIZZA",
@@ -65,7 +66,10 @@ export default function RootLayout({
         <meta name="theme-color" content="#DC2626" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Toaster />
+      </body>
     </html>
   )
 }
