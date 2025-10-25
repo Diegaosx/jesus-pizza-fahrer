@@ -91,14 +91,15 @@ export default function MenusPage() {
           backgroundImage:
             "url('https://hebbkx1anhila5yf.public.blob.vercel-storage.com/img_head_maior-scaled-RDav46JXwrhWO8yf91wI5nugyedvP7.jpg')",
           backgroundSize: "cover",
-          backgroundPosition: "center",
+          backgroundPosition: "center center",
+          backgroundRepeat: "no-repeat",
         }}
       >
         <div className="container mx-auto px-4 relative z-10">
           {/* Title */}
-          <div className="text-center mb-12">
-            <h2 className="text-yellow-400 text-2xl md:text-3xl font-bold mb-2">{heroTitle}</h2>
-            <h1 className="text-yellow-400 text-6xl md:text-8xl font-black tracking-wider">{heroSubtitle}</h1>
+          <div className="text-left mb-12 max-w-7xl mx-auto">
+            <h2 className="text-yellow-400 text-xl md:text-2xl font-bold mb-2">{heroTitle}</h2>
+            <h1 className="text-yellow-400 text-5xl md:text-7xl font-black tracking-wider">{heroSubtitle}</h1>
           </div>
 
           {/* Hero Images - 3 vertical images */}
@@ -127,8 +128,17 @@ export default function MenusPage() {
       <section className="bg-yellow-400 py-16">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-7xl mx-auto">
+            {/* Side Image 1 - Left */}
+            <div className="lg:col-span-2 hidden lg:block">
+              <div className="sticky top-24">
+                <div className="relative aspect-[3/4] rounded-lg overflow-hidden shadow-xl">
+                  <Image src={sideImage1 || "/placeholder.svg"} alt="Pizza" fill className="object-cover" />
+                </div>
+              </div>
+            </div>
+
             {/* First Column - Menu Items */}
-            <div className="lg:col-span-5 space-y-6">
+            <div className="lg:col-span-4 space-y-6">
               {firstColumn.map((item) => (
                 <div key={item.id} className="space-y-1">
                   <div className="flex items-baseline justify-between gap-2">
@@ -145,17 +155,17 @@ export default function MenusPage() {
               ))}
             </div>
 
-            {/* Side Image 1 - Desktop only */}
+            {/* Center Image */}
             <div className="lg:col-span-2 hidden lg:block">
               <div className="sticky top-24">
                 <div className="relative aspect-[3/4] rounded-lg overflow-hidden shadow-xl">
-                  <Image src={sideImage1 || "/placeholder.svg"} alt="Pizza preparation" fill className="object-cover" />
+                  <Image src={sideImage2 || "/placeholder.svg"} alt="Pizza preparation" fill className="object-cover" />
                 </div>
               </div>
             </div>
 
             {/* Second Column - Menu Items */}
-            <div className="lg:col-span-5 space-y-6">
+            <div className="lg:col-span-4 space-y-6">
               {secondColumn.map((item) => (
                 <div key={item.id} className="space-y-1">
                   <div className="flex items-baseline justify-between gap-2">
@@ -173,10 +183,13 @@ export default function MenusPage() {
             </div>
           </div>
 
-          {/* Side Image 2 - Mobile */}
-          <div className="mt-12 lg:hidden max-w-md mx-auto">
+          {/* Mobile Images */}
+          <div className="mt-12 lg:hidden grid grid-cols-2 gap-4 max-w-2xl mx-auto">
             <div className="relative aspect-[3/4] rounded-lg overflow-hidden shadow-xl">
-              <Image src={sideImage2 || "/placeholder.svg"} alt="Pizza" fill className="object-cover" />
+              <Image src={sideImage1 || "/placeholder.svg"} alt="Pizza" fill className="object-cover" />
+            </div>
+            <div className="relative aspect-[3/4] rounded-lg overflow-hidden shadow-xl">
+              <Image src={sideImage2 || "/placeholder.svg"} alt="Pizza preparation" fill className="object-cover" />
             </div>
           </div>
 

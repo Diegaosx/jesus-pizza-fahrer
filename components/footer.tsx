@@ -73,7 +73,7 @@ export function Footer({ currentLang }: FooterProps) {
                     key={item.label}
                     href={item.href}
                     className={`px-4 py-2 text-sm font-semibold rounded transition ${
-                      isActive ? "bg-white text-green-600" : "text-black hover:bg-green-600 hover:text-white"
+                      isActive ? "bg-white text-green-600" : "text-white hover:bg-green-600 hover:text-white"
                     }`}
                   >
                     {item.label}
