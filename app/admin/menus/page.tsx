@@ -419,7 +419,7 @@ export default function MenusManagement() {
                             <span className="text-lg font-bold text-red-700">
                               {String(item.display_order).padStart(2, "0")}. {item.name}
                             </span>
-                            <span className="text-lg font-bold text-red-700">{item.price.toFixed(0)} CHF</span>
+                            <span className="text-lg font-bold text-red-700">{Number(item.price).toFixed(0)} CHF</span>
                           </div>
                           <p className="text-sm text-gray-600">{item.description}</p>
                         </div>
