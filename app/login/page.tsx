@@ -22,7 +22,11 @@ export default function LoginPage() {
     e.preventDefault()
     setIsLoading(true)
 
+    console.log("[v0] Login form submitted")
+    console.log("[v0] Email:", email)
+
     try {
+      console.log("[v0] Sending login request...")
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: {
@@ -31,7 +35,9 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       })
 
+      console.log("[v0] Response status:", response.status)
       const data = await response.json()
+      console.log("[v0] Response data:", data)
 
       if (!response.ok) {
         throw new Error(data.error || "Login failed")
@@ -42,8 +48,10 @@ export default function LoginPage() {
         description: `Welcome back, ${data.user.name}!`,
       })
 
+      console.log("[v0] Redirecting to /admin...")
       router.push("/admin")
     } catch (error) {
+      console.error("[v0] Login error:", error)
       toast({
         title: "Login failed",
         description: error instanceof Error ? error.message : "Invalid credentials",
