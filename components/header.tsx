@@ -12,7 +12,7 @@ interface HeaderProps {
 export function Header({ currentLang, onLanguageChange }: HeaderProps) {
   const navItems = [
     { label: "Startseite", href: "/", langs: { de: "Startseite", en: "Home", pt: "Início" } },
-    { label: "Menüs", href: "#", langs: { de: "Menüs", en: "Menu", pt: "Cardápio" } },
+    { label: "Menüs", href: "/menus", langs: { de: "Menüs", en: "Menu", pt: "Cardápio" } },
     { label: "Standorte", href: "#", langs: { de: "Standorte", en: "Locations", pt: "Locais" } },
     { label: "Kontakt", href: "#", langs: { de: "Kontakt", en: "Contact", pt: "Contato" } },
     { label: "Kurier", href: "#", langs: { de: "Kurier", en: "Courier", pt: "Entrega" } },
