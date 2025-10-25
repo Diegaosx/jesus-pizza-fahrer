@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -10,7 +9,9 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
-import { AlertCircle } from "lucide-react"
+import { AlertCircle, Globe } from "lucide-react"
+import { type AdminLanguage, useAdminTranslation } from "@/lib/admin-i18n"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
@@ -19,6 +20,9 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
   const { toast } = useToast()
+
+  const [language, setLanguage] = useState<AdminLanguage>("de")
+  const t = useAdminTranslation(language)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -73,6 +77,20 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-600 to-yellow-400 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-4">
+          <div className="flex justify-end">
+            <Select value={language} onValueChange={(value) => setLanguage(value as AdminLanguage)}>
+              <SelectTrigger className="w-32">
+                <Globe className="mr-2 h-4 w-4" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="de">Deutsch</SelectItem>
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="pt">Português</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
           <div className="flex justify-center">
             <div className="relative w-32 h-32">
               <Image
@@ -83,8 +101,8 @@ export default function LoginPage() {
               />
             </div>
           </div>
-          <CardTitle className="text-2xl text-center">Admin Login</CardTitle>
-          <CardDescription className="text-center">Enter your credentials to access the dashboard</CardDescription>
+          <CardTitle className="text-2xl text-center">{t.login.title}</CardTitle>
+          <CardDescription className="text-center">{t.login.subtitle}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -95,7 +113,7 @@ export default function LoginPage() {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t.login.email}</Label>
               <Input
                 id="email"
                 type="email"
@@ -107,7 +125,7 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t.login.password}</Label>
               <Input
                 id="password"
                 type="password"
@@ -119,7 +137,7 @@ export default function LoginPage() {
               />
             </div>
             <Button type="submit" className="w-full bg-green-600 hover:bg-green-700" disabled={isLoading}>
-              {isLoading ? "Logging in..." : "Login"}
+              {isLoading ? t.login.loggingIn : t.login.loginButton}
             </Button>
           </form>
         </CardContent>

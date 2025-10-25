@@ -5,9 +5,11 @@ import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { LayoutDashboard, FileText, ShoppingBag, Languages, LogOut, Menu, X } from "lucide-react"
+import { LayoutDashboard, FileText, ShoppingBag, Languages, LogOut, Menu, X, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
+import { useAdminLanguage } from "@/contexts/admin-language-context"
+import { useAdminTranslation } from "@/lib/admin-i18n"
 
 interface AdminLayoutProps {
   children: React.ReactNode
@@ -19,6 +21,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const router = useRouter()
   const pathname = usePathname()
   const { toast } = useToast()
+  const { language } = useAdminLanguage()
+  const t = useAdminTranslation(language)
 
   useEffect(() => {
     // Fetch current user
@@ -52,10 +56,11 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   }
 
   const menuItems = [
-    { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
-    { href: "/admin/pages", icon: FileText, label: "Pages" },
-    { href: "/admin/products", icon: ShoppingBag, label: "Products" },
-    { href: "/admin/translations", icon: Languages, label: "Translations" },
+    { href: "/admin", icon: LayoutDashboard, label: t.nav.dashboard },
+    { href: "/admin/pages", icon: FileText, label: t.nav.pages },
+    { href: "/admin/products", icon: ShoppingBag, label: t.nav.products },
+    { href: "/admin/translations", icon: Languages, label: t.nav.translations },
+    { href: "/admin/settings", icon: Settings, label: t.nav.settings },
   ]
 
   return (
@@ -118,7 +123,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               onClick={handleLogout}
             >
               <LogOut className="mr-2 h-4 w-4" />
-              Logout
+              {t.nav.logout}
             </Button>
           </div>
         </div>
