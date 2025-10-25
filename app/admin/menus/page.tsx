@@ -9,34 +9,28 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Plus, Edit, Trash2, Save, ImageIcon } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { useAdminLanguage } from "@/contexts/admin-language-context"
 
 interface MenuItem {
   id: number
-  item_number: number
   name: string
   price: number
-  currency: string
-  ingredients: string
+  description: string
   display_order: number
   is_active: boolean
 }
 
 interface PageSection {
-  id: number
+  id?: number
   section_key: string
-  content_text: string | null
-  image_url_1: string | null
-  image_url_2: string | null
-  image_url_3: string | null
+  content: string
 }
 
 export default function MenusManagement() {
-  const { t } = useAdminLanguage()
   const [menuItems, setMenuItems] = useState<MenuItem[]>([])
   const [sections, setSections] = useState<PageSection[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null)
+  const [newItem, setNewItem] = useState<Partial<MenuItem> | null>(null)
   const { toast } = useToast()
 
   useEffect(() => {
@@ -53,9 +47,13 @@ export default function MenusManagement() {
       const menuData = await menuResponse.json()
       const sectionsData = await sectionsResponse.json()
 
+      console.log("[v0] Menu data:", menuData)
+      console.log("[v0] Sections data:", sectionsData)
+
       setMenuItems(menuData.menuItems || [])
       setSections(sectionsData.sections || [])
     } catch (error) {
+      console.error("[v0] Error fetching data:", error)
       toast({
         title: "Error",
         description: "Failed to load menu data",
@@ -66,23 +64,15 @@ export default function MenusManagement() {
     }
   }
 
-  const handleUpdateSection = async (sectionKey: string, field: string, value: string) => {
+  const handleUpdateSection = async (sectionKey: string, value: string) => {
     try {
-      const section = sections.find((s) => s.section_key === sectionKey)
-      if (!section) return
-
-      const updatedSection = { ...section, [field]: value }
-
       const response = await fetch("/api/page-sections", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           page_slug: "menus",
           section_key: sectionKey,
-          content_text: updatedSection.content_text,
-          image_url_1: updatedSection.image_url_1,
-          image_url_2: updatedSection.image_url_2,
-          image_url_3: updatedSection.image_url_3,
+          content: value,
         }),
       })
 
@@ -95,6 +85,7 @@ export default function MenusManagement() {
 
       fetchData()
     } catch (error) {
+      console.error("[v0] Error updating section:", error)
       toast({
         title: "Error",
         description: "Failed to update section",
@@ -121,9 +112,50 @@ export default function MenusManagement() {
       setEditingItem(null)
       fetchData()
     } catch (error) {
+      console.error("[v0] Error updating menu item:", error)
       toast({
         title: "Error",
         description: "Failed to update menu item",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const handleCreateMenuItem = async () => {
+    if (!newItem?.name || !newItem?.price || !newItem?.description) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      })
+      return
+    }
+
+    try {
+      const response = await fetch("/api/menu-items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...newItem,
+          display_order: menuItems.length + 1,
+          is_active: true,
+        }),
+      })
+
+      if (!response.ok) throw new Error("Failed to create")
+
+      toast({
+        title: "Success",
+        description: "Menu item created successfully",
+      })
+
+      setNewItem(null)
+      fetchData()
+    } catch (error) {
+      console.error("[v0] Error creating menu item:", error)
+      toast({
+        title: "Error",
+        description: "Failed to create menu item",
         variant: "destructive",
       })
     }
@@ -143,6 +175,7 @@ export default function MenusManagement() {
 
       fetchData()
     } catch (error) {
+      console.error("[v0] Error deleting menu item:", error)
       toast({
         title: "Error",
         description: "Failed to delete menu item",
@@ -151,7 +184,9 @@ export default function MenusManagement() {
     }
   }
 
-  const getSection = (key: string) => sections.find((s) => s.section_key === key)
+  const getSection = (key: string, defaultValue = "") => {
+    return sections.find((s) => s.section_key === key)?.content || defaultValue
+  }
 
   if (isLoading) {
     return (
@@ -179,9 +214,14 @@ export default function MenusManagement() {
             <div>
               <Label>Hero Title (MENÜS)</Label>
               <Input
-                value={getSection("hero_title")?.content_text || ""}
-                onChange={(e) => handleUpdateSection("hero_title", "content_text", e.target.value)}
-                onBlur={(e) => handleUpdateSection("hero_title", "content_text", e.target.value)}
+                value={getSection("hero_title", "MENÜS")}
+                onChange={(e) => {
+                  const updated = sections.map((s) =>
+                    s.section_key === "hero_title" ? { ...s, content: e.target.value } : s,
+                  )
+                  setSections(updated)
+                }}
+                onBlur={(e) => handleUpdateSection("hero_title", e.target.value)}
               />
             </div>
 
@@ -189,9 +229,14 @@ export default function MenusManagement() {
             <div>
               <Label>Hero Subtitle (PIZZA)</Label>
               <Input
-                value={getSection("hero_subtitle")?.content_text || ""}
-                onChange={(e) => handleUpdateSection("hero_subtitle", "content_text", e.target.value)}
-                onBlur={(e) => handleUpdateSection("hero_subtitle", "content_text", e.target.value)}
+                value={getSection("hero_subtitle", "PIZZA")}
+                onChange={(e) => {
+                  const updated = sections.map((s) =>
+                    s.section_key === "hero_subtitle" ? { ...s, content: e.target.value } : s,
+                  )
+                  setSections(updated)
+                }}
+                onBlur={(e) => handleUpdateSection("hero_subtitle", e.target.value)}
               />
             </div>
 
@@ -199,9 +244,14 @@ export default function MenusManagement() {
             <div>
               <Label>Footer Text (EN GUETE!)</Label>
               <Input
-                value={getSection("footer_text")?.content_text || ""}
-                onChange={(e) => handleUpdateSection("footer_text", "content_text", e.target.value)}
-                onBlur={(e) => handleUpdateSection("footer_text", "content_text", e.target.value)}
+                value={getSection("footer_text", "EN GUETE!")}
+                onChange={(e) => {
+                  const updated = sections.map((s) =>
+                    s.section_key === "footer_text" ? { ...s, content: e.target.value } : s,
+                  )
+                  setSections(updated)
+                }}
+                onBlur={(e) => handleUpdateSection("footer_text", e.target.value)}
               />
             </div>
 
@@ -213,13 +263,20 @@ export default function MenusManagement() {
               </Label>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[1, 2, 3].map((num) => (
-                  <Input
-                    key={num}
-                    placeholder={`Image ${num} URL`}
-                    value={(getSection("hero_images")?.[`image_url_${num}` as keyof PageSection] as string) || ""}
-                    onChange={(e) => handleUpdateSection("hero_images", `image_url_${num}`, e.target.value)}
-                    onBlur={(e) => handleUpdateSection("hero_images", `image_url_${num}`, e.target.value)}
-                  />
+                  <div key={num}>
+                    <Label className="text-xs text-gray-500">Image {num}</Label>
+                    <Input
+                      placeholder={`/images/menus/pizz${num}_vertical.jpg`}
+                      value={getSection(`hero_image_${num}`, `/images/menus/pizz${num}_vertical.jpg`)}
+                      onChange={(e) => {
+                        const updated = sections.map((s) =>
+                          s.section_key === `hero_image_${num}` ? { ...s, content: e.target.value } : s,
+                        )
+                        setSections(updated)
+                      }}
+                      onBlur={(e) => handleUpdateSection(`hero_image_${num}`, e.target.value)}
+                    />
+                  </div>
                 ))}
               </div>
             </div>
@@ -230,15 +287,22 @@ export default function MenusManagement() {
                 <ImageIcon className="h-4 w-4" />
                 Side Images (images in yellow section)
               </Label>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[1, 2, 3].map((num) => (
-                  <Input
-                    key={num}
-                    placeholder={`Side Image ${num} URL`}
-                    value={(getSection("side_images")?.[`image_url_${num}` as keyof PageSection] as string) || ""}
-                    onChange={(e) => handleUpdateSection("side_images", `image_url_${num}`, e.target.value)}
-                    onBlur={(e) => handleUpdateSection("side_images", `image_url_${num}`, e.target.value)}
-                  />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[1, 2].map((num) => (
+                  <div key={num}>
+                    <Label className="text-xs text-gray-500">Side Image {num}</Label>
+                    <Input
+                      placeholder={`/images/menus/pizz${num + 3}_vertical.jpg`}
+                      value={getSection(`side_image_${num}`, `/images/menus/pizz${num + 3}_vertical.jpg`)}
+                      onChange={(e) => {
+                        const updated = sections.map((s) =>
+                          s.section_key === `side_image_${num}` ? { ...s, content: e.target.value } : s,
+                        )
+                        setSections(updated)
+                      }}
+                      onBlur={(e) => handleUpdateSection(`side_image_${num}`, e.target.value)}
+                    />
+                  </div>
                 ))}
               </div>
             </div>
@@ -249,8 +313,8 @@ export default function MenusManagement() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Menu Items (Pizzas)</CardTitle>
-              <Button className="bg-green-600 hover:bg-green-700">
+              <CardTitle>Menu Items (Pizzas) - {menuItems.length} items</CardTitle>
+              <Button className="bg-green-600 hover:bg-green-700" onClick={() => setNewItem({})}>
                 <Plus className="mr-2 h-4 w-4" />
                 Add Item
               </Button>
@@ -258,6 +322,53 @@ export default function MenusManagement() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
+              {newItem && (
+                <Card className="border-green-500 border-2">
+                  <CardContent className="pt-6">
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label>Name *</Label>
+                          <Input
+                            placeholder="e.g., Margherita"
+                            value={newItem.name || ""}
+                            onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                          />
+                        </div>
+                        <div>
+                          <Label>Price (CHF) *</Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            placeholder="e.g., 13.00"
+                            value={newItem.price || ""}
+                            onChange={(e) => setNewItem({ ...newItem, price: Number.parseFloat(e.target.value) })}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <Label>Ingredients *</Label>
+                        <Textarea
+                          placeholder="e.g., Tomatensauce, Mozzarella, Oregano"
+                          value={newItem.description || ""}
+                          onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
+                          rows={2}
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <Button onClick={handleCreateMenuItem} className="bg-green-600">
+                          <Save className="mr-2 h-4 w-4" />
+                          Create
+                        </Button>
+                        <Button variant="outline" onClick={() => setNewItem(null)}>
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
               {menuItems.map((item) => (
                 <Card key={item.id}>
                   <CardContent className="pt-6">
@@ -265,13 +376,10 @@ export default function MenusManagement() {
                       <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <Label>Number</Label>
+                            <Label>Name</Label>
                             <Input
-                              type="number"
-                              value={editingItem.item_number}
-                              onChange={(e) =>
-                                setEditingItem({ ...editingItem, item_number: Number.parseInt(e.target.value) })
-                              }
+                              value={editingItem.name}
+                              onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
                             />
                           </div>
                           <div>
@@ -287,17 +395,10 @@ export default function MenusManagement() {
                           </div>
                         </div>
                         <div>
-                          <Label>Name</Label>
-                          <Input
-                            value={editingItem.name}
-                            onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
-                          />
-                        </div>
-                        <div>
                           <Label>Ingredients</Label>
                           <Textarea
-                            value={editingItem.ingredients}
-                            onChange={(e) => setEditingItem({ ...editingItem, ingredients: e.target.value })}
+                            value={editingItem.description}
+                            onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                             rows={2}
                           />
                         </div>
@@ -315,14 +416,12 @@ export default function MenusManagement() {
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-baseline gap-2 mb-2">
-                            <span className="text-lg font-bold text-[#C41E3A]">
-                              {String(item.item_number).padStart(2, "0")}. {item.name}
+                            <span className="text-lg font-bold text-red-700">
+                              {String(item.display_order).padStart(2, "0")}. {item.name}
                             </span>
-                            <span className="text-lg font-bold text-[#C41E3A]">
-                              {item.price.toFixed(2)} {item.currency}
-                            </span>
+                            <span className="text-lg font-bold text-red-700">{item.price.toFixed(0)} CHF</span>
                           </div>
-                          <p className="text-sm text-gray-600">{item.ingredients}</p>
+                          <p className="text-sm text-gray-600">{item.description}</p>
                         </div>
                         <div className="flex gap-2">
                           <Button variant="outline" size="sm" onClick={() => setEditingItem(item)}>
@@ -337,6 +436,12 @@ export default function MenusManagement() {
                   </CardContent>
                 </Card>
               ))}
+
+              {menuItems.length === 0 && !newItem && (
+                <div className="text-center py-12 text-gray-500">
+                  <p>No menu items yet. Click "Add Item" to create your first pizza!</p>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
