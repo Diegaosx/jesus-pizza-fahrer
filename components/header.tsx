@@ -46,7 +46,7 @@ export function Header({ currentLang, onLanguageChange }: HeaderProps) {
                   key={item.label}
                   href={item.href}
                   className={`px-4 py-2 text-lg font-semibold rounded transition ${
-                    isActive ? "bg-white text-green-600" : "text-green-600 hover:bg-green-600 hover:text-white"
+                    isActive ? "bg-white text-black" : "text-black hover:bg-green-600 hover:text-white"
                   }`}
                 >
                   {item.langs[currentLang]}

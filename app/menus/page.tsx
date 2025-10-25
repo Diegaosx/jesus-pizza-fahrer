@@ -137,7 +137,7 @@ export default function MenusPage() {
                     </h3>
                     <div className="flex-1 border-b-2 border-dotted border-red-700 mb-1.5" />
                     <span className="text-red-700 text-lg md:text-xl font-bold whitespace-nowrap">
-                      {item.price.toFixed(0)} CHF
+                      {Number(item.price).toFixed(0)} CHF
                     </span>
                   </div>
                   <p className="text-gray-800 text-sm">{item.description}</p>
@@ -164,7 +164,7 @@ export default function MenusPage() {
                     </h3>
                     <div className="flex-1 border-b-2 border-dotted border-red-700 mb-1.5" />
                     <span className="text-red-700 text-lg md:text-xl font-bold whitespace-nowrap">
-                      {item.price.toFixed(0)} CHF
+                      {Number(item.price).toFixed(0)} CHF
                     </span>
                   </div>
                   <p className="text-gray-800 text-sm">{item.description}</p>
