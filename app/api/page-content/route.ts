@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
 import { query, queryOne } from "@/lib/db"
 
+export const dynamic = "force-dynamic"
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
@@ -38,6 +40,10 @@ export async function PUT(request: Request) {
       RETURNING *`,
       [data.content_de, data.content_en, data.content_pt, data.page_key, data.section_key],
     )
+
+    if (!result || result.length === 0) {
+      return NextResponse.json({ error: "Page content not found or not updated" }, { status: 404 })
+    }
 
     return NextResponse.json(result[0])
   } catch (error) {

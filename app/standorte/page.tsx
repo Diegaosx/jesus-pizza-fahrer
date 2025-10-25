@@ -40,6 +40,23 @@ interface PageContent {
   content_pt: string
 }
 
+function extractMapSrc(embedCode: string): string {
+  if (!embedCode) return ""
+
+  // If it's already a URL, return it
+  if (embedCode.startsWith("http")) {
+    return embedCode
+  }
+
+  // If it's an iframe, extract the src
+  const srcMatch = embedCode.match(/src=["']([^"']+)["']/)
+  if (srcMatch && srcMatch[1]) {
+    return srcMatch[1]
+  }
+
+  return embedCode
+}
+
 export default function StandortePage() {
   const [currentLang, setCurrentLang] = useState<Language>("de")
   const [locations, setLocations] = useState<Location[]>([])
@@ -137,7 +154,7 @@ export default function StandortePage() {
                 {/* Right: Map */}
                 <div className="h-[400px] rounded-lg overflow-hidden shadow-lg">
                   <iframe
-                    src={location.map_embed_url}
+                    src={extractMapSrc(location.map_embed_url)}
                     width="100%"
                     height="100%"
                     style={{ border: 0 }}

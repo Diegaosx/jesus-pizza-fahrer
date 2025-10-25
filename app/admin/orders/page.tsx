@@ -45,6 +45,10 @@ const STATUS_COLORS = {
 
 export default function OrdersManagement() {
   const { t } = useAdminLanguage()
+  const translations = t || {}
+  const ordersT = translations.orders || {}
+  const commonT = translations.common || {}
+
   const [orders, setOrders] = useState<Order[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [filterStatus, setFilterStatus] = useState<string>("all")
@@ -83,15 +87,15 @@ export default function OrdersManagement() {
       if (!response.ok) throw new Error("Update failed")
 
       toast({
-        title: t.orders.statusUpdated,
-        description: t.orders.statusUpdatedDesc,
+        title: ordersT.statusUpdated || "Status Updated",
+        description: ordersT.statusUpdatedDesc || "The order status has been successfully updated.",
       })
 
       fetchOrders()
     } catch (error) {
       toast({
-        title: t.common.error,
-        description: t.orders.updateError,
+        title: commonT.error || "Error",
+        description: ordersT.updateError || "Failed to update order status.",
         variant: "destructive",
       })
     }
@@ -113,29 +117,29 @@ export default function OrdersManagement() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">{t.orders.title}</h1>
-            <p className="text-gray-500 mt-1">{t.orders.subtitle}</p>
+            <h1 className="text-3xl font-bold">{ordersT.title || "Manage Orders"}</h1>
+            <p className="text-gray-500 mt-1">{ordersT.subtitle || "View and manage all received orders"}</p>
           </div>
           <Select value={filterStatus} onValueChange={setFilterStatus}>
             <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder={t.orders.filterStatus} />
+              <SelectValue placeholder={ordersT.filterStatus || "Filter by status"} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t.orders.allOrders}</SelectItem>
-              <SelectItem value="pending">{t.orders.pending}</SelectItem>
-              <SelectItem value="confirmed">{t.orders.confirmed}</SelectItem>
-              <SelectItem value="preparing">{t.orders.preparing}</SelectItem>
-              <SelectItem value="delivering">{t.orders.delivering}</SelectItem>
-              <SelectItem value="completed">{t.orders.completed}</SelectItem>
-              <SelectItem value="cancelled">{t.orders.cancelled}</SelectItem>
+              <SelectItem value="all">{ordersT.allOrders || "All orders"}</SelectItem>
+              <SelectItem value="pending">{ordersT.pending || "Pending"}</SelectItem>
+              <SelectItem value="confirmed">{ordersT.confirmed || "Confirmed"}</SelectItem>
+              <SelectItem value="preparing">{ordersT.preparing || "Preparing"}</SelectItem>
+              <SelectItem value="delivering">{ordersT.delivering || "Delivering"}</SelectItem>
+              <SelectItem value="completed">{ordersT.completed || "Completed"}</SelectItem>
+              <SelectItem value="cancelled">{ordersT.cancelled || "Cancelled"}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         {isLoading ? (
-          <div className="text-center py-12">{t.orders.loading}</div>
+          <div className="text-center py-12">{ordersT.loading || "Loading orders..."}</div>
         ) : orders.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">{t.orders.noOrders}</div>
+          <div className="text-center py-12 text-gray-500">{ordersT.noOrders || "No orders found"}</div>
         ) : (
           <div className="grid gap-6">
             {orders.map((order) => (
@@ -144,7 +148,7 @@ export default function OrdersManagement() {
                   <div className="flex items-center justify-between">
                     <div>
                       <CardTitle className="text-xl">
-                        {t.orders.order} #{order.order_number}
+                        {ordersT.order || "Order"} #{order.order_number}
                       </CardTitle>
                       <div className="flex items-center gap-2 mt-2 text-sm text-gray-600">
                         <Calendar className="h-4 w-4" />
@@ -153,19 +157,19 @@ export default function OrdersManagement() {
                     </div>
                     <div className="flex flex-col items-end gap-2">
                       <Badge className={STATUS_COLORS[order.status as keyof typeof STATUS_COLORS]}>
-                        {t.orders[order.status as keyof typeof t.orders] as string}
+                        {(ordersT[order.status as keyof typeof ordersT] as string) || order.status}
                       </Badge>
                       <Select value={order.status} onValueChange={(value) => updateOrderStatus(order.id, value)}>
                         <SelectTrigger className="w-[160px]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="pending">{t.orders.pending}</SelectItem>
-                          <SelectItem value="confirmed">{t.orders.confirmed}</SelectItem>
-                          <SelectItem value="preparing">{t.orders.preparing}</SelectItem>
-                          <SelectItem value="delivering">{t.orders.delivering}</SelectItem>
-                          <SelectItem value="completed">{t.orders.completed}</SelectItem>
-                          <SelectItem value="cancelled">{t.orders.cancelled}</SelectItem>
+                          <SelectItem value="pending">{ordersT.pending || "Pending"}</SelectItem>
+                          <SelectItem value="confirmed">{ordersT.confirmed || "Confirmed"}</SelectItem>
+                          <SelectItem value="preparing">{ordersT.preparing || "Preparing"}</SelectItem>
+                          <SelectItem value="delivering">{ordersT.delivering || "Delivering"}</SelectItem>
+                          <SelectItem value="completed">{ordersT.completed || "Completed"}</SelectItem>
+                          <SelectItem value="cancelled">{ordersT.cancelled || "Cancelled"}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -178,14 +182,14 @@ export default function OrdersManagement() {
                       <div>
                         <h3 className="font-semibold mb-3 flex items-center gap-2">
                           <Phone className="h-4 w-4" />
-                          {t.orders.customerInfo}
+                          {ordersT.customerInfo || "Customer Information"}
                         </h3>
                         <div className="space-y-2 text-sm">
                           <p>
-                            <span className="font-medium">{t.orders.name}:</span> {order.customer_name}
+                            <span className="font-medium">{ordersT.name || "Name"}:</span> {order.customer_name}
                           </p>
                           <p>
-                            <span className="font-medium">{t.orders.whatsapp}:</span>{" "}
+                            <span className="font-medium">{ordersT.whatsapp || "WhatsApp"}:</span>{" "}
                             <a
                               href={`https://wa.me/${order.customer_phone.replace(/\D/g, "")}`}
                               target="_blank"
@@ -201,7 +205,7 @@ export default function OrdersManagement() {
                       <div>
                         <h3 className="font-semibold mb-3 flex items-center gap-2">
                           <MapPin className="h-4 w-4" />
-                          {t.orders.deliveryAddress}
+                          {ordersT.deliveryAddress || "Delivery Address"}
                         </h3>
                         <div className="text-sm space-y-1">
                           <p>
@@ -214,7 +218,7 @@ export default function OrdersManagement() {
 
                       {order.notes && (
                         <div>
-                          <h3 className="font-semibold mb-2">{t.orders.observations}</h3>
+                          <h3 className="font-semibold mb-2">{ordersT.observations || "Observations"}</h3>
                           <p className="text-sm text-gray-600">{order.notes}</p>
                         </div>
                       )}
@@ -224,7 +228,7 @@ export default function OrdersManagement() {
                     <div>
                       <h3 className="font-semibold mb-3 flex items-center gap-2">
                         <Package className="h-4 w-4" />
-                        {t.orders.orderItems}
+                        {ordersT.orderItems || "Order Items"}
                       </h3>
                       <div className="space-y-3">
                         {order.items.map((item) => (
@@ -237,7 +241,7 @@ export default function OrdersManagement() {
                             </div>
                             <div className="text-right">
                               <p className="text-sm text-gray-600">
-                                {t.orders.quantity}: {item.quantity}
+                                {ordersT.quantity || "Qty"}: {item.quantity}
                               </p>
                               <p className="font-semibold">CHF {Number(item.total_price).toFixed(2)}</p>
                             </div>
@@ -249,7 +253,7 @@ export default function OrdersManagement() {
                         <div className="flex items-center justify-between">
                           <span className="text-lg font-semibold flex items-center gap-2">
                             <DollarSign className="h-5 w-5" />
-                            {t.orders.total}
+                            {ordersT.total || "Total"}
                           </span>
                           <span className="text-2xl font-bold text-green-600">
                             CHF {Number(order.total_amount).toFixed(2)}

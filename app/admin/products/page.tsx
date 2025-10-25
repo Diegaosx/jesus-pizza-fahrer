@@ -40,10 +40,12 @@ interface Product {
   display_order: number
 }
 
-// const CATEGORIES = ["PIZZAS", "BEBIDAS", "SALADA", "EXTRAS", "SOBREMESA"]
-
 export default function ProductsManagement() {
   const { t, language } = useAdminLanguage()
+  const translations = t || {}
+  const productsT = translations.products || {}
+  const categoriesT = translations.categories || {}
+
   const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
@@ -63,8 +65,8 @@ export default function ProductsManagement() {
       setProducts(data.products)
     } catch (error) {
       toast({
-        title: t("products.error"),
-        description: t("products.loadError"),
+        title: productsT.error || "Error",
+        description: productsT.loadError || "Failed to load products",
         variant: "destructive",
       })
     } finally {
@@ -83,15 +85,15 @@ export default function ProductsManagement() {
       if (!response.ok) throw new Error("Delete failed")
 
       toast({
-        title: t("products.deleted"),
-        description: t("products.deletedDesc"),
+        title: productsT.deleted || "Product Deleted",
+        description: productsT.deletedDesc || "The product has been successfully deleted",
       })
 
       fetchProducts()
     } catch (error) {
       toast({
-        title: t("products.error"),
-        description: t("products.deleteError"),
+        title: productsT.error || "Error",
+        description: productsT.deleteError || "Failed to delete product",
         variant: "destructive",
       })
     } finally {
@@ -132,8 +134,10 @@ export default function ProductsManagement() {
     }
   }
 
-  // Use translated category names
-  const CATEGORIES = Object.keys(t.categories)
+  const CATEGORIES =
+    categoriesT && typeof categoriesT === "object"
+      ? Object.keys(categoriesT)
+      : ["PIZZAS", "BEBIDAS", "SALADA", "EXTRAS", "SOBREMESA"]
 
   const filteredProducts = products.filter((p) => p.category === activeCategory)
 
@@ -142,8 +146,8 @@ export default function ProductsManagement() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">{t("products.title")}</h1>
-            <p className="text-gray-500 mt-1">{t("products.subtitle")}</p>
+            <h1 className="text-3xl font-bold">{productsT.title || "Manage Products"}</h1>
+            <p className="text-gray-500 mt-1">{productsT.subtitle || "Manage your pizza menu and products"}</p>
           </div>
           <Button
             className="bg-green-600 hover:bg-green-700"
@@ -153,7 +157,7 @@ export default function ProductsManagement() {
             }}
           >
             <Plus className="mr-2 h-4 w-4" />
-            {t("products.addProduct")}
+            {productsT.addProduct || "Add Product"}
           </Button>
         </div>
 
@@ -161,7 +165,7 @@ export default function ProductsManagement() {
           <TabsList className="grid w-full grid-cols-5">
             {CATEGORIES.map((cat) => (
               <TabsTrigger key={cat} value={cat}>
-                {t.categories[cat as keyof typeof t.categories]}
+                {categoriesT[cat as keyof typeof categoriesT] || cat}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -169,9 +173,9 @@ export default function ProductsManagement() {
           {CATEGORIES.map((cat) => (
             <TabsContent key={cat} value={cat}>
               {isLoading ? (
-                <div className="text-center py-12">{t("products.loading")}</div>
+                <div className="text-center py-12">{productsT.loading || "Loading products..."}</div>
               ) : filteredProducts.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">{t("products.noProducts")}</div>
+                <div className="text-center py-12 text-gray-500">{productsT.noProducts || "No products found"}</div>
               ) : (
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {filteredProducts.map((product) => (
@@ -245,13 +249,15 @@ export default function ProductsManagement() {
         <AlertDialog open={!!deleteProduct} onOpenChange={() => setDeleteProduct(null)}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{t("products.deleteConfirm")}</AlertDialogTitle>
-              <AlertDialogDescription>{t("products.deleteConfirmDesc")}</AlertDialogDescription>
+              <AlertDialogTitle>{productsT.deleteConfirm || "Confirm Deletion"}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {productsT.deleteConfirmDesc || "Are you sure you want to delete this product?"}
+              </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>{t("products.cancel")}</AlertDialogCancel>
+              <AlertDialogCancel>{productsT.cancel || "Cancel"}</AlertDialogCancel>
               <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
-                {t("products.delete")}
+                {productsT.delete || "Delete"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
