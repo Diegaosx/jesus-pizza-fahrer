@@ -10,37 +10,45 @@ interface MenuItem {
   id: number
   name: string
   price: number
-  description: string
+  ingredients: string
   display_order: number
 }
 
 interface PageSection {
   section_key: string
   content: string
+  image_url_1?: string
+  image_url_2?: string
+  image_url_3?: string
 }
 
 export default function MenusPage() {
   const [currentLang, setCurrentLang] = useState<Language>("de")
   const [menuItems, setMenuItems] = useState<MenuItem[]>([])
-  const [sections, setSections] = useState<PageSection[]>([])
+  const [sections, setSections] = useState<Record<string, PageSection>>({})
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     fetchMenuData()
-  }, [])
+  }, [currentLang])
 
   const fetchMenuData = async () => {
     try {
       const [menuResponse, sectionsResponse] = await Promise.all([
-        fetch("/api/menu-items"),
-        fetch("/api/page-sections?page_slug=menus"),
+        fetch(`/api/menu-items?lang=${currentLang}`),
+        fetch(`/api/page-sections?page_slug=menus&lang=${currentLang}`),
       ])
 
       const menuData = await menuResponse.json()
       const sectionsData = await sectionsResponse.json()
 
       setMenuItems(menuData.menuItems || [])
-      setSections(sectionsData.sections || [])
+
+      const sectionsMap: Record<string, PageSection> = {}
+      sectionsData.sections?.forEach((section: PageSection) => {
+        sectionsMap[section.section_key] = section
+      })
+      setSections(sectionsMap)
     } catch (error) {
       console.error("[v0] Error fetching menu data:", error)
     } finally {
@@ -48,20 +56,24 @@ export default function MenusPage() {
     }
   }
 
-  const getSection = (key: string, defaultValue: string) => {
-    return sections.find((s) => s.section_key === key)?.content || defaultValue
+  const getSection = (key: string, defaultValue = "") => {
+    return sections[key]?.content || defaultValue
+  }
+
+  const getImage = (key: string, imageNum: number, defaultValue: string) => {
+    return sections[key]?.[`image_url_${imageNum}`] || defaultValue
   }
 
   const heroTitle = getSection("hero_title", "MENÜS")
   const heroSubtitle = getSection("hero_subtitle", "PIZZA")
   const footerText = getSection("footer_text", "EN GUETE!")
 
-  const heroImage1 = getSection("hero_image_1", "/images/menus/pizz1_vertical.jpg")
-  const heroImage2 = getSection("hero_image_2", "/images/menus/pizz2_vertical.jpg")
-  const heroImage3 = getSection("hero_image_3", "/images/menus/pizz3_vertical.jpg")
+  const heroImage1 = getImage("hero_images", 1, "/images/menus/pizz1_vertical.jpg")
+  const heroImage2 = getImage("hero_images", 2, "/images/menus/pizz2_vertical.jpg")
+  const heroImage3 = getImage("hero_images", 3, "/images/menus/pizz3_vertical.jpg")
 
-  const sideImage1 = getSection("side_image_1", "/images/menus/pizz4_vertical.jpg")
-  const sideImage2 = getSection("side_image_2", "/images/menus/pizz6_vertical.jpg")
+  const sideImage1 = getImage("side_images", 1, "/images/menus/pizz7_vertical.jpg")
+  const sideImage2 = getImage("side_images", 2, "/images/menus/pizz6_vertical.jpg")
 
   // Split menu items into two columns
   const midPoint = Math.ceil(menuItems.length / 2)
@@ -99,7 +111,9 @@ export default function MenusPage() {
           {/* Title */}
           <div className="text-left mb-12 max-w-7xl mx-auto">
             <h2 className="text-yellow-400 text-xl md:text-2xl font-bold mb-2 text-center">{heroTitle}</h2>
-            <h1 className="text-yellow-400 text-5xl md:text-7xl font-black tracking-wider text-center">{heroSubtitle}</h1>
+            <h1 className="text-yellow-400 text-5xl md:text-7xl font-black tracking-wider text-center">
+              {heroSubtitle}
+            </h1>
           </div>
 
           {/* Hero Images - 3 vertical images */}
@@ -150,7 +164,7 @@ export default function MenusPage() {
                       {Number(item.price).toFixed(0)} CHF
                     </span>
                   </div>
-                  <p className="text-gray-800 text-sm">{item.description}</p>
+                  {item.ingredients && <p className="text-gray-800 text-sm pl-8">{item.ingredients}</p>}
                 </div>
               ))}
             </div>
@@ -177,7 +191,7 @@ export default function MenusPage() {
                       {Number(item.price).toFixed(0)} CHF
                     </span>
                   </div>
-                  <p className="text-gray-800 text-sm">{item.description}</p>
+                  {item.ingredients && <p className="text-gray-800 text-sm pl-8">{item.ingredients}</p>}
                 </div>
               ))}
             </div>

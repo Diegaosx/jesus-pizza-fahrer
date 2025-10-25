@@ -7,14 +7,19 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Plus, Edit, Trash2, Save, ImageIcon } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 interface MenuItem {
   id: number
-  name: string
+  name_de: string
+  name_en: string
+  name_pt: string
   price: number
-  description: string
+  ingredients_de: string
+  ingredients_en: string
+  ingredients_pt: string
   display_order: number
   is_active: boolean
 }
@@ -22,15 +27,21 @@ interface MenuItem {
 interface PageSection {
   id?: number
   section_key: string
-  content: string
+  content_text_de?: string
+  content_text_en?: string
+  content_text_pt?: string
+  image_url_1?: string
+  image_url_2?: string
+  image_url_3?: string
 }
 
 export default function MenusManagement() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([])
-  const [sections, setSections] = useState<PageSection[]>([])
+  const [sections, setSections] = useState<Record<string, PageSection>>({})
   const [isLoading, setIsLoading] = useState(true)
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null)
   const [newItem, setNewItem] = useState<Partial<MenuItem> | null>(null)
+  const [currentLang, setCurrentLang] = useState<"de" | "en" | "pt">("de")
   const { toast } = useToast()
 
   useEffect(() => {
@@ -40,8 +51,8 @@ export default function MenusManagement() {
   const fetchData = async () => {
     try {
       const [menuResponse, sectionsResponse] = await Promise.all([
-        fetch("/api/menu-items"),
-        fetch("/api/page-sections?page_slug=menus"),
+        fetch("/api/menu-items?lang=de"),
+        fetch("/api/page-sections?page_slug=menus&lang=de"),
       ])
 
       const menuData = await menuResponse.json()
@@ -51,7 +62,12 @@ export default function MenusManagement() {
       console.log("[v0] Sections data:", sectionsData)
 
       setMenuItems(menuData.menuItems || [])
-      setSections(sectionsData.sections || [])
+
+      const sectionsMap: Record<string, PageSection> = {}
+      sectionsData.sections?.forEach((section: PageSection) => {
+        sectionsMap[section.section_key] = section
+      })
+      setSections(sectionsMap)
     } catch (error) {
       console.error("[v0] Error fetching data:", error)
       toast({
@@ -64,16 +80,24 @@ export default function MenusManagement() {
     }
   }
 
-  const handleUpdateSection = async (sectionKey: string, value: string) => {
+  const handleUpdateSection = async (sectionKey: string, field: string, value: string) => {
     try {
+      const section = sections[sectionKey] || { section_key: sectionKey }
+      const updateData: any = {
+        page_slug: "menus",
+        section_key: sectionKey,
+      }
+
+      if (field.startsWith("content_")) {
+        updateData[field] = value
+      } else if (field.startsWith("image_url_")) {
+        updateData[field] = value
+      }
+
       const response = await fetch("/api/page-sections", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          page_slug: "menus",
-          section_key: sectionKey,
-          content: value,
-        }),
+        body: JSON.stringify(updateData),
       })
 
       if (!response.ok) throw new Error("Failed to update")
@@ -122,10 +146,10 @@ export default function MenusManagement() {
   }
 
   const handleCreateMenuItem = async () => {
-    if (!newItem?.name || !newItem?.price || !newItem?.description) {
+    if (!newItem?.name_de || !newItem?.price || !newItem?.ingredients_de) {
       toast({
         title: "Error",
-        description: "Please fill in all required fields",
+        description: "Please fill in all required fields (at least German)",
         variant: "destructive",
       })
       return
@@ -137,6 +161,7 @@ export default function MenusManagement() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...newItem,
+          item_number: menuItems.length + 1,
           display_order: menuItems.length + 1,
           is_active: true,
         }),
@@ -184,9 +209,7 @@ export default function MenusManagement() {
     }
   }
 
-  const getSection = (key: string, defaultValue = "") => {
-    return sections.find((s) => s.section_key === key)?.content || defaultValue
-  }
+  const getSection = (key: string) => sections[key] || { section_key: key }
 
   if (isLoading) {
     return (
@@ -210,50 +233,70 @@ export default function MenusManagement() {
             <CardTitle>Page Sections</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Hero Title */}
-            <div>
-              <Label>Hero Title (MENÜS)</Label>
-              <Input
-                value={getSection("hero_title", "MENÜS")}
-                onChange={(e) => {
-                  const updated = sections.map((s) =>
-                    s.section_key === "hero_title" ? { ...s, content: e.target.value } : s,
-                  )
-                  setSections(updated)
-                }}
-                onBlur={(e) => handleUpdateSection("hero_title", e.target.value)}
-              />
-            </div>
+            {/* Language Tabs for Page Sections */}
+            <Tabs value={currentLang} onValueChange={(v) => setCurrentLang(v as "de" | "en" | "pt")}>
+              <TabsList>
+                <TabsTrigger value="de">Deutsch (DE)</TabsTrigger>
+                <TabsTrigger value="en">English (EN)</TabsTrigger>
+                <TabsTrigger value="pt">Português (PT)</TabsTrigger>
+              </TabsList>
 
-            {/* Hero Subtitle */}
-            <div>
-              <Label>Hero Subtitle (PIZZA)</Label>
-              <Input
-                value={getSection("hero_subtitle", "PIZZA")}
-                onChange={(e) => {
-                  const updated = sections.map((s) =>
-                    s.section_key === "hero_subtitle" ? { ...s, content: e.target.value } : s,
-                  )
-                  setSections(updated)
-                }}
-                onBlur={(e) => handleUpdateSection("hero_subtitle", e.target.value)}
-              />
-            </div>
+              <TabsContent value={currentLang} className="space-y-6 mt-6">
+                {/* Hero Title */}
+                <div>
+                  <Label>Hero Title (MENÜS)</Label>
+                  <Input
+                    value={getSection("hero_title")[`content_text_${currentLang}`] || ""}
+                    onChange={(e) => {
+                      setSections({
+                        ...sections,
+                        hero_title: {
+                          ...getSection("hero_title"),
+                          [`content_text_${currentLang}`]: e.target.value,
+                        },
+                      })
+                    }}
+                    onBlur={(e) => handleUpdateSection("hero_title", `content_${currentLang}`, e.target.value)}
+                  />
+                </div>
 
-            {/* Footer Text */}
-            <div>
-              <Label>Footer Text (EN GUETE!)</Label>
-              <Input
-                value={getSection("footer_text", "EN GUETE!")}
-                onChange={(e) => {
-                  const updated = sections.map((s) =>
-                    s.section_key === "footer_text" ? { ...s, content: e.target.value } : s,
-                  )
-                  setSections(updated)
-                }}
-                onBlur={(e) => handleUpdateSection("footer_text", e.target.value)}
-              />
-            </div>
+                {/* Hero Subtitle */}
+                <div>
+                  <Label>Hero Subtitle (PIZZA)</Label>
+                  <Input
+                    value={getSection("hero_subtitle")[`content_text_${currentLang}`] || ""}
+                    onChange={(e) => {
+                      setSections({
+                        ...sections,
+                        hero_subtitle: {
+                          ...getSection("hero_subtitle"),
+                          [`content_text_${currentLang}`]: e.target.value,
+                        },
+                      })
+                    }}
+                    onBlur={(e) => handleUpdateSection("hero_subtitle", `content_${currentLang}`, e.target.value)}
+                  />
+                </div>
+
+                {/* Footer Text */}
+                <div>
+                  <Label>Footer Text (EN GUETE!)</Label>
+                  <Input
+                    value={getSection("footer_text")[`content_text_${currentLang}`] || ""}
+                    onChange={(e) => {
+                      setSections({
+                        ...sections,
+                        footer_text: {
+                          ...getSection("footer_text"),
+                          [`content_text_${currentLang}`]: e.target.value,
+                        },
+                      })
+                    }}
+                    onBlur={(e) => handleUpdateSection("footer_text", `content_${currentLang}`, e.target.value)}
+                  />
+                </div>
+              </TabsContent>
+            </Tabs>
 
             {/* Hero Images */}
             <div className="space-y-3">
@@ -267,14 +310,17 @@ export default function MenusManagement() {
                     <Label className="text-xs text-gray-500">Image {num}</Label>
                     <Input
                       placeholder={`/images/menus/pizz${num}_vertical.jpg`}
-                      value={getSection(`hero_image_${num}`, `/images/menus/pizz${num}_vertical.jpg`)}
+                      value={getSection("hero_images")[`image_url_${num}`] || ""}
                       onChange={(e) => {
-                        const updated = sections.map((s) =>
-                          s.section_key === `hero_image_${num}` ? { ...s, content: e.target.value } : s,
-                        )
-                        setSections(updated)
+                        setSections({
+                          ...sections,
+                          hero_images: {
+                            ...getSection("hero_images"),
+                            [`image_url_${num}`]: e.target.value,
+                          },
+                        })
                       }}
-                      onBlur={(e) => handleUpdateSection(`hero_image_${num}`, e.target.value)}
+                      onBlur={(e) => handleUpdateSection("hero_images", `image_url_${num}`, e.target.value)}
                     />
                   </div>
                 ))}
@@ -293,14 +339,17 @@ export default function MenusManagement() {
                     <Label className="text-xs text-gray-500">Side Image {num}</Label>
                     <Input
                       placeholder={`/images/menus/pizz${num + 3}_vertical.jpg`}
-                      value={getSection(`side_image_${num}`, `/images/menus/pizz${num + 3}_vertical.jpg`)}
+                      value={getSection("side_images")[`image_url_${num}`] || ""}
                       onChange={(e) => {
-                        const updated = sections.map((s) =>
-                          s.section_key === `side_image_${num}` ? { ...s, content: e.target.value } : s,
-                        )
-                        setSections(updated)
+                        setSections({
+                          ...sections,
+                          side_images: {
+                            ...getSection("side_images"),
+                            [`image_url_${num}`]: e.target.value,
+                          },
+                        })
                       }}
-                      onBlur={(e) => handleUpdateSection(`side_image_${num}`, e.target.value)}
+                      onBlur={(e) => handleUpdateSection("side_images", `image_url_${num}`, e.target.value)}
                     />
                   </div>
                 ))}
@@ -325,45 +374,94 @@ export default function MenusManagement() {
               {newItem && (
                 <Card className="border-green-500 border-2">
                   <CardContent className="pt-6">
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
+                    <Tabs defaultValue="de" className="space-y-4">
+                      <TabsList>
+                        <TabsTrigger value="de">Deutsch (DE)</TabsTrigger>
+                        <TabsTrigger value="en">English (EN)</TabsTrigger>
+                        <TabsTrigger value="pt">Português (PT)</TabsTrigger>
+                      </TabsList>
+
+                      <TabsContent value="de" className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>Name (DE) *</Label>
+                            <Input
+                              placeholder="e.g., Margherita"
+                              value={newItem.name_de || ""}
+                              onChange={(e) => setNewItem({ ...newItem, name_de: e.target.value })}
+                            />
+                          </div>
+                          <div>
+                            <Label>Price (CHF) *</Label>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              placeholder="e.g., 13.00"
+                              value={newItem.price || ""}
+                              onChange={(e) => setNewItem({ ...newItem, price: Number.parseFloat(e.target.value) })}
+                            />
+                          </div>
+                        </div>
                         <div>
-                          <Label>Name *</Label>
+                          <Label>Ingredients (DE) *</Label>
+                          <Textarea
+                            placeholder="e.g., Tomatensauce, Mozzarella, Oregano"
+                            value={newItem.ingredients_de || ""}
+                            onChange={(e) => setNewItem({ ...newItem, ingredients_de: e.target.value })}
+                            rows={2}
+                          />
+                        </div>
+                      </TabsContent>
+
+                      <TabsContent value="en" className="space-y-4">
+                        <div>
+                          <Label>Name (EN)</Label>
                           <Input
                             placeholder="e.g., Margherita"
-                            value={newItem.name || ""}
-                            onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                            value={newItem.name_en || ""}
+                            onChange={(e) => setNewItem({ ...newItem, name_en: e.target.value })}
                           />
                         </div>
                         <div>
-                          <Label>Price (CHF) *</Label>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            placeholder="e.g., 13.00"
-                            value={newItem.price || ""}
-                            onChange={(e) => setNewItem({ ...newItem, price: Number.parseFloat(e.target.value) })}
+                          <Label>Ingredients (EN)</Label>
+                          <Textarea
+                            placeholder="e.g., Tomato sauce, Mozzarella, Oregano"
+                            value={newItem.ingredients_en || ""}
+                            onChange={(e) => setNewItem({ ...newItem, ingredients_en: e.target.value })}
+                            rows={2}
                           />
                         </div>
-                      </div>
-                      <div>
-                        <Label>Ingredients *</Label>
-                        <Textarea
-                          placeholder="e.g., Tomatensauce, Mozzarella, Oregano"
-                          value={newItem.description || ""}
-                          onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
-                          rows={2}
-                        />
-                      </div>
-                      <div className="flex gap-2">
-                        <Button onClick={handleCreateMenuItem} className="bg-green-600">
-                          <Save className="mr-2 h-4 w-4" />
-                          Create
-                        </Button>
-                        <Button variant="outline" onClick={() => setNewItem(null)}>
-                          Cancel
-                        </Button>
-                      </div>
+                      </TabsContent>
+
+                      <TabsContent value="pt" className="space-y-4">
+                        <div>
+                          <Label>Name (PT)</Label>
+                          <Input
+                            placeholder="e.g., Margherita"
+                            value={newItem.name_pt || ""}
+                            onChange={(e) => setNewItem({ ...newItem, name_pt: e.target.value })}
+                          />
+                        </div>
+                        <div>
+                          <Label>Ingredients (PT)</Label>
+                          <Textarea
+                            placeholder="e.g., Molho de tomate, Mozzarella, Orégano"
+                            value={newItem.ingredients_pt || ""}
+                            onChange={(e) => setNewItem({ ...newItem, ingredients_pt: e.target.value })}
+                            rows={2}
+                          />
+                        </div>
+                      </TabsContent>
+                    </Tabs>
+
+                    <div className="flex gap-2 mt-4">
+                      <Button onClick={handleCreateMenuItem} className="bg-green-600">
+                        <Save className="mr-2 h-4 w-4" />
+                        Create
+                      </Button>
+                      <Button variant="outline" onClick={() => setNewItem(null)}>
+                        Cancel
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -373,35 +471,80 @@ export default function MenusManagement() {
                 <Card key={item.id}>
                   <CardContent className="pt-6">
                     {editingItem?.id === item.id ? (
-                      <div className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
+                      <Tabs defaultValue="de" className="space-y-4">
+                        <TabsList>
+                          <TabsTrigger value="de">Deutsch (DE)</TabsTrigger>
+                          <TabsTrigger value="en">English (EN)</TabsTrigger>
+                          <TabsTrigger value="pt">Português (PT)</TabsTrigger>
+                        </TabsList>
+
+                        <TabsContent value="de" className="space-y-4">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label>Name (DE)</Label>
+                              <Input
+                                value={editingItem.name_de || ""}
+                                onChange={(e) => setEditingItem({ ...editingItem, name_de: e.target.value })}
+                              />
+                            </div>
+                            <div>
+                              <Label>Price (CHF)</Label>
+                              <Input
+                                type="number"
+                                step="0.01"
+                                value={editingItem.price}
+                                onChange={(e) =>
+                                  setEditingItem({ ...editingItem, price: Number.parseFloat(e.target.value) })
+                                }
+                              />
+                            </div>
+                          </div>
                           <div>
-                            <Label>Name</Label>
+                            <Label>Ingredients (DE)</Label>
+                            <Textarea
+                              value={editingItem.ingredients_de || ""}
+                              onChange={(e) => setEditingItem({ ...editingItem, ingredients_de: e.target.value })}
+                              rows={2}
+                            />
+                          </div>
+                        </TabsContent>
+
+                        <TabsContent value="en" className="space-y-4">
+                          <div>
+                            <Label>Name (EN)</Label>
                             <Input
-                              value={editingItem.name}
-                              onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
+                              value={editingItem.name_en || ""}
+                              onChange={(e) => setEditingItem({ ...editingItem, name_en: e.target.value })}
                             />
                           </div>
                           <div>
-                            <Label>Price (CHF)</Label>
-                            <Input
-                              type="number"
-                              step="0.01"
-                              value={editingItem.price}
-                              onChange={(e) =>
-                                setEditingItem({ ...editingItem, price: Number.parseFloat(e.target.value) })
-                              }
+                            <Label>Ingredients (EN)</Label>
+                            <Textarea
+                              value={editingItem.ingredients_en || ""}
+                              onChange={(e) => setEditingItem({ ...editingItem, ingredients_en: e.target.value })}
+                              rows={2}
                             />
                           </div>
-                        </div>
-                        <div>
-                          <Label>Ingredients</Label>
-                          <Textarea
-                            value={editingItem.description}
-                            onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
-                            rows={2}
-                          />
-                        </div>
+                        </TabsContent>
+
+                        <TabsContent value="pt" className="space-y-4">
+                          <div>
+                            <Label>Name (PT)</Label>
+                            <Input
+                              value={editingItem.name_pt || ""}
+                              onChange={(e) => setEditingItem({ ...editingItem, name_pt: e.target.value })}
+                            />
+                          </div>
+                          <div>
+                            <Label>Ingredients (PT)</Label>
+                            <Textarea
+                              value={editingItem.ingredients_pt || ""}
+                              onChange={(e) => setEditingItem({ ...editingItem, ingredients_pt: e.target.value })}
+                              rows={2}
+                            />
+                          </div>
+                        </TabsContent>
+
                         <div className="flex gap-2">
                           <Button onClick={() => handleUpdateMenuItem(editingItem)} className="bg-green-600">
                             <Save className="mr-2 h-4 w-4" />
@@ -411,17 +554,17 @@ export default function MenusManagement() {
                             Cancel
                           </Button>
                         </div>
-                      </div>
+                      </Tabs>
                     ) : (
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-baseline gap-2 mb-2">
                             <span className="text-lg font-bold text-red-700">
-                              {String(item.display_order).padStart(2, "0")}. {item.name}
+                              {String(item.display_order).padStart(2, "0")}. {item.name_de}
                             </span>
                             <span className="text-lg font-bold text-red-700">{Number(item.price).toFixed(0)} CHF</span>
                           </div>
-                          <p className="text-sm text-gray-600">{item.description}</p>
+                          <p className="text-sm text-gray-600">{item.ingredients_de}</p>
                         </div>
                         <div className="flex gap-2">
                           <Button variant="outline" size="sm" onClick={() => setEditingItem(item)}>

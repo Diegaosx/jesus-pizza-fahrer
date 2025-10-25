@@ -52,7 +52,12 @@ export default function StandortePage() {
         // Fetch locations
         const locationsRes = await fetch("/api/locations")
         const locationsData = await locationsRes.json()
-        setLocations(locationsData)
+        if (Array.isArray(locationsData)) {
+          setLocations(locationsData)
+        } else {
+          console.error("[v0] Locations data is not an array:", locationsData)
+          setLocations([])
+        }
 
         // Fetch subtitle
         const subtitleRes = await fetch("/api/page-content?page_key=standorte&section_key=subtitle")
@@ -60,6 +65,7 @@ export default function StandortePage() {
         setSubtitle(subtitleData)
       } catch (error) {
         console.error("[v0] Error fetching data:", error)
+        setLocations([])
       } finally {
         setLoading(false)
       }

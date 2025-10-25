@@ -8,15 +8,39 @@ const pool = new Pool({
 export async function PUT(request: Request, { params }: { params: { id: string } }) {
   try {
     const body = await request.json()
-    const { item_number, name, price, ingredients, display_order, is_active } = body
+    const {
+      item_number,
+      name_de,
+      name_en,
+      name_pt,
+      price,
+      ingredients_de,
+      ingredients_en,
+      ingredients_pt,
+      display_order,
+      is_active,
+    } = body
 
     const result = await pool.query(
       `UPDATE menu_items 
-       SET item_number = $1, name = $2, price = $3, ingredients = $4, 
-           display_order = $5, is_active = $6
-       WHERE id = $7
+       SET item_number = $1, name_de = $2, name_en = $3, name_pt = $4, 
+           price = $5, ingredients_de = $6, ingredients_en = $7, ingredients_pt = $8,
+           display_order = $9, is_active = $10
+       WHERE id = $11
        RETURNING *`,
-      [item_number, name, price, ingredients, display_order, is_active, params.id],
+      [
+        item_number,
+        name_de,
+        name_en,
+        name_pt,
+        price,
+        ingredients_de,
+        ingredients_en,
+        ingredients_pt,
+        display_order,
+        is_active,
+        params.id,
+      ],
     )
 
     if (result.rows.length === 0) {

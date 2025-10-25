@@ -63,7 +63,12 @@ export default function AdminStandortePage() {
     try {
       const locationsRes = await fetch("/api/locations")
       const locationsData = await locationsRes.json()
-      setLocations(locationsData)
+      if (Array.isArray(locationsData)) {
+        setLocations(locationsData)
+      } else {
+        console.error("[v0] Locations data is not an array:", locationsData)
+        setLocations([])
+      }
 
       const subtitleRes = await fetch("/api/page-content?page_key=standorte&section_key=subtitle")
       const subtitleData = await subtitleRes.json()
@@ -76,6 +81,7 @@ export default function AdminStandortePage() {
       }
     } catch (error) {
       console.error("[v0] Error fetching data:", error)
+      setLocations([])
       toast({
         title: "Erro",
         description: "Falha ao carregar dados",
@@ -470,7 +476,10 @@ function LocationEditForm({
         </div>
         <div>
           <Label>Local</Label>
-          <Input value={location.title_pt} onChange={(e) => onChange({ ...location, location_pt: e.target.value })} />
+          <Input
+            value={location.location_pt}
+            onChange={(e) => onChange({ ...location, location_pt: e.target.value })}
+          />
         </div>
         <div>
           <Label>Horário</Label>
