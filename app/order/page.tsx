@@ -10,15 +10,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Plus, Minus, MessageCircle } from "lucide-react"
 
-interface Pizza {
+interface Product {
   id: number
   name: { de: string; en: string; pt: string }
   price: number
+  price_family?: number
   image: string
   description: { de: string; en: string; pt: string }
+  ingredients: { de: string; en: string; pt: string }
+  category: string
 }
 
-interface CartItem extends Pizza {
+interface CartItem extends Product {
   quantity: number
 }
 
@@ -26,7 +29,7 @@ export default function OrderPage() {
   const [currentLang, setCurrentLang] = useState<Language>("de")
   const [cart, setCart] = useState<CartItem[]>([])
   const [isMobile, setIsMobile] = useState(false)
-  const [pizzas, setPizzas] = useState<Pizza[]>([])
+  const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -42,16 +45,23 @@ export default function OrderPage() {
             en: product.name_en,
             pt: product.name_pt,
           },
-          price: Number.parseFloat(product.price),
+          price: Number(product.price),
+          price_family: product.price_family ? Number(product.price_family) : undefined,
           image: product.image_url || "/placeholder.svg?height=300&width=300",
           description: {
-            de: product.description_de,
-            en: product.description_en,
-            pt: product.description_pt,
+            de: product.description_de || "",
+            en: product.description_en || "",
+            pt: product.description_pt || "",
           },
+          ingredients: {
+            de: product.ingredients_de || "",
+            en: product.ingredients_en || "",
+            pt: product.ingredients_pt || "",
+          },
+          category: product.category,
         }))
 
-        setPizzas(transformedProducts)
+        setProducts(transformedProducts)
       } catch (error) {
         console.error("[v0] Failed to fetch products:", error)
       } finally {
@@ -71,23 +81,23 @@ export default function OrderPage() {
     return () => window.removeEventListener("resize", checkMobile)
   }, [])
 
-  const addToCart = (pizza: Pizza) => {
+  const addToCart = (product: Product) => {
     setCart((prev) => {
-      const existing = prev.find((item) => item.id === pizza.id)
+      const existing = prev.find((item) => item.id === product.id)
       if (existing) {
-        return prev.map((item) => (item.id === pizza.id ? { ...item, quantity: item.quantity + 1 } : item))
+        return prev.map((item) => (item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item))
       }
-      return [...prev, { ...pizza, quantity: 1 }]
+      return [...prev, { ...product, quantity: 1 }]
     })
   }
 
-  const removeFromCart = (pizzaId: number) => {
+  const removeFromCart = (productId: number) => {
     setCart((prev) => {
-      const existing = prev.find((item) => item.id === pizzaId)
+      const existing = prev.find((item) => item.id === productId)
       if (existing && existing.quantity > 1) {
-        return prev.map((item) => (item.id === pizzaId ? { ...item, quantity: item.quantity - 1 } : item))
+        return prev.map((item) => (item.id === productId ? { ...item, quantity: item.quantity - 1 } : item))
       }
-      return prev.filter((item) => item.id !== pizzaId)
+      return prev.filter((item) => item.id !== productId)
     })
   }
 
@@ -102,7 +112,7 @@ export default function OrderPage() {
   const generateWhatsAppMessage = () => {
     if (cart.length === 0) return ""
 
-    let message = "Hallo! Ich möchte folgende Pizzas bestellen:\n\n"
+    let message = "Hallo! Ich möchte folgende Produkte bestellen:\n\n"
 
     cart.forEach((item, index) => {
       message += `${index + 1}. ${item.name[currentLang]}\n`
@@ -125,6 +135,26 @@ export default function OrderPage() {
     window.open(whatsappUrl, "_blank")
   }
 
+  const groupedProducts = products.reduce(
+    (acc, product) => {
+      if (!acc[product.category]) {
+        acc[product.category] = []
+      }
+      acc[product.category].push(product)
+      return acc
+    },
+    {} as Record<string, Product[]>,
+  )
+
+  const categoryOrder = ["PIZZAS", "EXTRAS", "SALADA", "BEBIDAS", "SOBREMESA"]
+  const categoryLabels: Record<string, { de: string; en: string; pt: string }> = {
+    PIZZAS: { de: "Pizzas", en: "Pizzas", pt: "Pizzas" },
+    EXTRAS: { de: "Extras", en: "Extras", pt: "Extras" },
+    SALADA: { de: "Salate", en: "Salads", pt: "Saladas" },
+    BEBIDAS: { de: "Getränke", en: "Drinks", pt: "Bebidas" },
+    SOBREMESA: { de: "Desserts", en: "Desserts", pt: "Sobremesas" },
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-yellow-400">
       <Header currentLang={currentLang} onLanguageChange={setCurrentLang} />
@@ -139,34 +169,69 @@ export default function OrderPage() {
                 <p className="text-gray-600">Laden...</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-                {pizzas.map((pizza) => (
-                  <Card key={pizza.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                    <div className="relative h-48 bg-gray-200">
-                      <Image
-                        src={pizza.image || "/placeholder.svg"}
-                        alt={pizza.name[currentLang]}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
+              <div className="space-y-12">
+                {categoryOrder.map((category) => {
+                  const categoryProducts = groupedProducts[category]
+                  if (!categoryProducts || categoryProducts.length === 0) return null
 
-                    <CardHeader>
-                      <CardTitle className="text-lg">{pizza.name[currentLang]}</CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                      <p className="text-gray-600 text-sm mb-4">{pizza.description[currentLang]}</p>
-                      <div className="flex items-center justify-between">
-                        <span className="text-2xl font-bold text-red-600">CHF {pizza.price.toFixed(2)}</span>
-                        <Button onClick={() => addToCart(pizza)} className="bg-green-600 hover:bg-green-700 text-white">
-                          <Plus className="h-4 w-4 mr-1" />
-                          {getTranslation(currentLang, "addToCart")}
-                        </Button>
+                  return (
+                    <div key={category} className="space-y-6">
+                      <div className="border-b-4 border-red-600 pb-2">
+                        <h2 className="text-3xl font-bold text-gray-800">{categoryLabels[category][currentLang]}</h2>
+                        {category === "PIZZAS" && <p className="text-sm text-gray-700 mt-1">32cm / Familie 50cm</p>}
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                        {categoryProducts.map((product) => (
+                          <Card key={product.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                            {product.image && product.image !== "/placeholder.svg?height=300&width=300" && (
+                              <div className="relative h-48 bg-gray-200">
+                                <Image
+                                  src={product.image || "/placeholder.svg"}
+                                  alt={product.name[currentLang]}
+                                  fill
+                                  className="object-cover"
+                                />
+                              </div>
+                            )}
+
+                            <CardHeader>
+                              <CardTitle className="text-lg">{product.name[currentLang]}</CardTitle>
+                            </CardHeader>
+
+                            <CardContent>
+                              {product.description[currentLang] && (
+                                <p className="text-gray-600 text-sm mb-2">{product.description[currentLang]}</p>
+                              )}
+                              {product.ingredients[currentLang] && (
+                                <p className="text-gray-500 text-xs mb-4 italic">{product.ingredients[currentLang]}</p>
+                              )}
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <span className="text-2xl font-bold text-red-600">
+                                    CHF {product.price.toFixed(2)}
+                                  </span>
+                                  {product.price_family && (
+                                    <span className="text-sm text-gray-600 ml-2">
+                                      / CHF {product.price_family.toFixed(2)} (50cm)
+                                    </span>
+                                  )}
+                                </div>
+                                <Button
+                                  onClick={() => addToCart(product)}
+                                  className="bg-green-600 hover:bg-green-700 text-white"
+                                >
+                                  <Plus className="h-4 w-4 mr-1" />
+                                  {getTranslation(currentLang, "addToCart")}
+                                </Button>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             )}
           </div>

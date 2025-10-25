@@ -214,11 +214,11 @@ export default function ProductsManagement() {
                         <div className="flex items-center justify-between">
                           <div>
                             <span className="text-2xl font-bold text-green-600">
-                              {product.currency} {product.price.toFixed(2)}
+                              {product.currency} {Number(product.price).toFixed(2)}
                             </span>
                             {product.price_family && (
                               <span className="text-sm text-gray-500 ml-2">
-                                / {product.currency} {product.price_family.toFixed(2)} (50cm)
+                                / {product.currency} {Number(product.price_family).toFixed(2)} (50cm)
                               </span>
                             )}
                           </div>
