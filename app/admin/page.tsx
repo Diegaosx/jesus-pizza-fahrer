@@ -2,44 +2,73 @@
 
 import { AdminLayout } from "@/components/admin-layout"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { FileText, ShoppingBag, Languages, TrendingUp } from "lucide-react"
+import { ShoppingCart, TrendingUp, Calendar, DollarSign } from "lucide-react"
 import { useAdminLanguage } from "@/contexts/admin-language-context"
 import { useAdminTranslation } from "@/lib/admin-i18n"
+import { useEffect, useState } from "react"
+import { Line, LineChart, Bar, BarChart, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts"
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+
+interface OrderStats {
+  today: { count: number; total: number }
+  last7Days: { count: number; total: number }
+  last30Days: { count: number; total: number }
+  allTime: { count: number; total: number }
+  dailyStats: Array<{ date: string; count: number; total: number }>
+}
 
 export default function AdminDashboard() {
   const { language } = useAdminLanguage()
   const t = useAdminTranslation(language)
+  const [stats, setStats] = useState<OrderStats | null>(null)
+  const [loading, setLoading] = useState(true)
 
-  const stats = [
+  useEffect(() => {
+    fetchStats()
+  }, [])
+
+  const fetchStats = async () => {
+    try {
+      const response = await fetch("/api/orders/stats")
+      const data = await response.json()
+      setStats(data)
+    } catch (error) {
+      console.error("[v0] Error fetching stats:", error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const statsCards = [
     {
-      title: t.dashboard.totalPages,
-      value: "5",
-      description: "Active pages",
-      icon: FileText,
+      title: "Pedidos Hoje",
+      count: stats?.today.count || 0,
+      total: stats?.today.total || 0,
+      icon: ShoppingCart,
       color: "text-blue-600",
       bgColor: "bg-blue-50",
     },
     {
-      title: t.dashboard.totalProducts,
-      value: "6",
-      description: "Pizza varieties",
-      icon: ShoppingBag,
+      title: "Últimos 7 Dias",
+      count: stats?.last7Days.count || 0,
+      total: stats?.last7Days.total || 0,
+      icon: Calendar,
       color: "text-green-600",
       bgColor: "bg-green-50",
     },
     {
-      title: t.dashboard.totalTranslations,
-      value: "3",
-      description: "DE, EN, PT-BR",
-      icon: Languages,
+      title: "Últimos 30 Dias",
+      count: stats?.last30Days.count || 0,
+      total: stats?.last30Days.total || 0,
+      icon: TrendingUp,
       color: "text-purple-600",
       bgColor: "bg-purple-50",
     },
     {
-      title: t.dashboard.activeUsers,
-      value: "Coming Soon",
-      description: "Track orders",
-      icon: TrendingUp,
+      title: "Total Geral",
+      count: stats?.allTime.count || 0,
+      total: stats?.allTime.total || 0,
+      icon: DollarSign,
       color: "text-orange-600",
       bgColor: "bg-orange-50",
     },
@@ -54,7 +83,7 @@ export default function AdminDashboard() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {stats.map((stat) => {
+          {statsCards.map((stat) => {
             const Icon = stat.icon
             return (
               <Card key={stat.title}>
@@ -65,48 +94,89 @@ export default function AdminDashboard() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{stat.value}</div>
-                  <p className="text-xs text-gray-500 mt-1">{stat.description}</p>
+                  {loading ? (
+                    <div className="text-2xl font-bold">...</div>
+                  ) : (
+                    <>
+                      <div className="text-2xl font-bold">{stat.count} pedidos</div>
+                      <p className="text-xs text-gray-500 mt-1">CHF {stat.total.toFixed(2)}</p>
+                    </>
+                  )}
                 </CardContent>
               </Card>
             )
           })}
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.dashboard.quickActions}</CardTitle>
-            <CardDescription>{t.dashboard.overview}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <a
-                href="/admin/pages"
-                className="p-4 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
-              >
-                <FileText className="h-6 w-6 text-blue-600 mb-2" />
-                <h3 className="font-semibold">{t.dashboard.managePages}</h3>
-                <p className="text-sm text-gray-500">Manage page content and translations</p>
-              </a>
-              <a
-                href="/admin/products"
-                className="p-4 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
-              >
-                <ShoppingBag className="h-6 w-6 text-green-600 mb-2" />
-                <h3 className="font-semibold">{t.dashboard.manageProducts}</h3>
-                <p className="text-sm text-gray-500">Add, edit, or remove pizzas</p>
-              </a>
-              <a
-                href="/admin/translations"
-                className="p-4 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
-              >
-                <Languages className="h-6 w-6 text-purple-600 mb-2" />
-                <h3 className="font-semibold">{t.dashboard.manageTranslations}</h3>
-                <p className="text-sm text-gray-500">Update site translations</p>
-              </a>
-            </div>
-          </CardContent>
-        </Card>
+        {!loading && stats && stats.dailyStats.length > 0 && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Pedidos por Dia (Últimos 30 Dias)</CardTitle>
+                <CardDescription>Quantidade de pedidos diários</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ChartContainer
+                  config={{
+                    count: {
+                      label: "Pedidos",
+                      color: "hsl(var(--chart-1))",
+                    },
+                  }}
+                  className="h-[300px]"
+                >
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={stats.dailyStats}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis
+                        dataKey="date"
+                        tickFormatter={(value) =>
+                          new Date(value).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })
+                        }
+                      />
+                      <YAxis />
+                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <Bar dataKey="count" fill="var(--color-count)" name="Pedidos" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </ChartContainer>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Receita por Dia (Últimos 30 Dias)</CardTitle>
+                <CardDescription>Valor total em CHF</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ChartContainer
+                  config={{
+                    total: {
+                      label: "Receita (CHF)",
+                      color: "hsl(var(--chart-2))",
+                    },
+                  }}
+                  className="h-[300px]"
+                >
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={stats.dailyStats}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis
+                        dataKey="date"
+                        tickFormatter={(value) =>
+                          new Date(value).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })
+                        }
+                      />
+                      <YAxis />
+                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <Line type="monotone" dataKey="total" stroke="var(--color-total)" name="Receita (CHF)" />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </ChartContainer>
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </AdminLayout>
   )
