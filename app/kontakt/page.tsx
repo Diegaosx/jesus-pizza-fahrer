@@ -151,31 +151,33 @@ export default function KontaktPage() {
 
       <PageHero title={content.title} />
 
-      <main className="flex-1 bg-yellow-400 py-16">
+      <main className="flex-1 bg-[#FFD700] py-12 md:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div className="grid md:grid-cols-2 gap-8 md:gap-16 items-start">
             {/* Left side - Contact info with logo */}
-            <div className="space-y-6">
-              <div className="flex justify-center md:justify-start">
-                <div className="relative w-64 h-48">
-                  <Image
-                    src="/images/design-mode/pizzeirooooooooo.png"
-                    alt="Jesus Pizzafahrer"
-                    fill
-                    className="object-contain"
-                  />
-                </div>
+            <div className="flex flex-col items-center md:items-start space-y-4">
+              {/* Logo */}
+              <div className="relative w-48 h-48 md:w-56 md:h-56">
+                <Image
+                  src="/images/design-mode/pizzeirooooooooo.png"
+                  alt="Jesus Pizzafahrer"
+                  fill
+                  className="object-contain"
+                />
               </div>
-              <div className="text-center md:text-left space-y-2">
-                <h2 className="text-3xl font-bold text-gray-900">{content.contact_name}</h2>
-                <p className="text-lg text-gray-800">{content.contact_phone}</p>
-                <p className="text-lg text-gray-800">{content.contact_email}</p>
+
+              {/* Contact info - closer to logo */}
+              <div className="text-center md:text-left space-y-1 pt-2">
+                <h2 className="text-2xl md:text-3xl font-bold text-black">{content.contact_name}</h2>
+                <p className="text-base md:text-lg text-black">{content.contact_phone}</p>
+                <p className="text-base md:text-lg text-black">{content.contact_email}</p>
               </div>
             </div>
 
-            {/* Right side - Contact form */}
-            <div className="bg-white rounded-lg shadow-lg p-8">
+            {/* Right side - Contact form without background */}
+            <div className="w-full">
               <form onSubmit={handleSubmit} className="space-y-4">
+                {/* Name input with white background */}
                 <div>
                   <input
                     type="text"
@@ -183,9 +185,11 @@ export default function KontaktPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
-                    className="w-full px-4 py-3 border border-gray-300 rounded focus:ring-2 focus:ring-green-600 focus:border-transparent"
+                    className="w-full px-4 py-3 bg-white text-gray-900 placeholder:text-gray-500 border border-gray-300 rounded focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none"
                   />
                 </div>
+
+                {/* Email input with white background */}
                 <div>
                   <input
                     type="email"
@@ -193,23 +197,27 @@ export default function KontaktPage() {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     required
-                    className="w-full px-4 py-3 border border-gray-300 rounded focus:ring-2 focus:ring-green-600 focus:border-transparent"
+                    className="w-full px-4 py-3 bg-white text-gray-900 placeholder:text-gray-500 border border-gray-300 rounded focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none"
                   />
                 </div>
+
+                {/* Message textarea with white background */}
                 <div>
                   <textarea
                     placeholder={content.form_message_label}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     required
-                    rows={6}
-                    className="w-full px-4 py-3 border border-gray-300 rounded focus:ring-2 focus:ring-green-600 focus:border-transparent resize-none"
+                    rows={5}
+                    className="w-full px-4 py-3 bg-white text-gray-900 placeholder:text-gray-500 border border-gray-300 rounded focus:ring-2 focus:ring-green-600 focus:border-transparent resize-none outline-none"
                   />
                 </div>
+
+                {/* Green submit button */}
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-green-600 text-white font-bold py-3 px-6 rounded hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-[#00A651] text-white font-bold text-lg py-3 px-6 rounded hover:bg-[#008f45] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitting ? "..." : content.form_submit_button}
                 </button>
