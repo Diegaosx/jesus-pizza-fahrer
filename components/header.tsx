@@ -2,6 +2,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Facebook, Instagram } from "lucide-react"
+import { usePathname } from "next/navigation"
 import type { Language } from "@/lib/i18n"
 
 interface HeaderProps {
@@ -10,12 +11,14 @@ interface HeaderProps {
 }
 
 export function Header({ currentLang, onLanguageChange }: HeaderProps) {
+  const pathname = usePathname()
+
   const navItems = [
     { label: "Startseite", href: "/", langs: { de: "Startseite", en: "Home", pt: "Início" } },
     { label: "Menüs", href: "/menus", langs: { de: "Menüs", en: "Menu", pt: "Cardápio" } },
-    { label: "Standorte", href: "#", langs: { de: "Standorte", en: "Locations", pt: "Locais" } },
-    { label: "Kontakt", href: "#", langs: { de: "Kontakt", en: "Contact", pt: "Contato" } },
-    { label: "Kurier", href: "#", langs: { de: "Kurier", en: "Courier", pt: "Entrega" } },
+    { label: "Standorte", href: "/standorte", langs: { de: "Standorte", en: "Locations", pt: "Locais" } },
+    { label: "Kontakt", href: "/kontakt", langs: { de: "Kontakt", en: "Contact", pt: "Contato" } },
+    { label: "Kurier", href: "/order", langs: { de: "Kurier", en: "Courier", pt: "Entrega" } },
   ]
 
   return (
@@ -36,15 +39,20 @@ export function Header({ currentLang, onLanguageChange }: HeaderProps) {
 
           {/* Navigation */}
           <nav className="hidden md:flex items-center space-x-1">
-            {navItems.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="px-3 py-2 text-gray-800 hover:text-red-600 transition text-lg font-semibold"
-              >
-                {item.langs[currentLang]}
-              </Link>
-            ))}
+            {navItems.map((item) => {
+              const isActive = pathname === item.href
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={`px-4 py-2 text-lg font-semibold rounded transition ${
+                    isActive ? "bg-white text-green-600" : "text-green-600 hover:bg-green-600 hover:text-white"
+                  }`}
+                >
+                  {item.langs[currentLang]}
+                </Link>
+              )
+            })}
           </nav>
 
           {/* Language Switcher & Social */}

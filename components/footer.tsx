@@ -4,18 +4,21 @@ import { type Language, getTranslation } from "@/lib/i18n"
 import Image from "next/image"
 import { Facebook, Instagram } from "lucide-react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 interface FooterProps {
   currentLang: Language
 }
 
 export function Footer({ currentLang }: FooterProps) {
+  const pathname = usePathname()
+
   const menuItems = [
     { label: "Startseite", href: "/" },
-    { label: "Menüs", href: "/order" },
-    { label: "Standorte", href: "/" },
-    { label: "Kontakt", href: "/" },
-    { label: "Kurier", href: "/" },
+    { label: "Menüs", href: "/menus" },
+    { label: "Standorte", href: "/standorte" },
+    { label: "Kontakt", href: "/kontakt" },
+    { label: "Kurier", href: "/order" },
   ]
 
   return (
@@ -62,20 +65,21 @@ export function Footer({ currentLang }: FooterProps) {
             </div>
 
             {/* Menu - Center */}
-            <div className="flex flex-wrap justify-center gap-6">
-              {menuItems.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className={`text-sm font-semibold transition ${
-                    item.label === "Kontakt"
-                      ? "bg-white text-red-600 px-4 py-2 rounded"
-                      : "text-yellow-300 hover:text-yellow-200"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ))}
+            <div className="flex flex-wrap justify-center gap-3">
+              {menuItems.map((item) => {
+                const isActive = pathname === item.href
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={`px-4 py-2 text-sm font-semibold rounded transition ${
+                      isActive ? "bg-white text-green-600" : "text-yellow-300 hover:bg-green-600 hover:text-white"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              })}
             </div>
 
             {/* Social Icons - Right */}
