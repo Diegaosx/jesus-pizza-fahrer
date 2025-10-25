@@ -18,6 +18,7 @@ import {
   UtensilsCrossed,
   MapPin,
   Mail,
+  User,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -129,10 +130,17 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           {/* User info and logout */}
           <div className="p-4 border-t">
             {user && (
-              <div className="mb-3">
-                <p className="text-sm font-medium">{user.name}</p>
-                <p className="text-xs text-gray-500">{user.email}</p>
-              </div>
+              <Link href="/admin/profile">
+                <div className="mb-3 p-2 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer group">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium">{user.name}</p>
+                      <p className="text-xs text-gray-500">{user.email}</p>
+                    </div>
+                    <User className="h-4 w-4 text-gray-400 group-hover:text-gray-600" />
+                  </div>
+                </div>
+              </Link>
             )}
             <Button
               variant="outline"
