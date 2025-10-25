@@ -156,10 +156,9 @@ export default function KontaktPage() {
           <div className="grid md:grid-cols-2 gap-8 md:gap-16 items-start">
             {/* Left side - Contact info with logo */}
             <div className="flex flex-col items-center md:items-start space-y-4">
-              {/* Logo */}
               <div className="relative w-48 h-48 md:w-56 md:h-56">
                 <Image
-                  src="/images/design-mode/pizzeirooooooooo.png"
+                  src="/images/jesus-pizzafahrer-logo.png"
                   alt="Jesus Pizzafahrer"
                   fill
                   className="object-contain"

@@ -19,6 +19,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
 interface Product {
   id: number
@@ -57,8 +59,19 @@ export default function ProductsManagement() {
   const [activeCategory, setActiveCategory] = useState("PIZZAS")
   const { toast } = useToast()
 
+  const [orderPageContent, setOrderPageContent] = useState({
+    title_de: "",
+    title_en: "",
+    title_pt: "",
+    subtitle_de: "",
+    subtitle_en: "",
+    subtitle_pt: "",
+  })
+  const [isSavingPageContent, setIsSavingPageContent] = useState(false)
+
   useEffect(() => {
     fetchProducts()
+    fetchOrderPageContent()
   }, [])
 
   const fetchProducts = async () => {
@@ -75,6 +88,75 @@ export default function ProductsManagement() {
       })
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const fetchOrderPageContent = async () => {
+    try {
+      const [titleRes, subtitleRes] = await Promise.all([
+        fetch("/api/page-content?page_key=order&section_key=title"),
+        fetch("/api/page-content?page_key=order&section_key=subtitle"),
+      ])
+
+      const titleData = titleRes.ok ? await titleRes.json() : {}
+      const subtitleData = subtitleRes.ok ? await subtitleRes.json() : {}
+
+      setOrderPageContent({
+        title_de: titleData.content_de || "WARENKORB",
+        title_en: titleData.content_en || "SHOPPING CART",
+        title_pt: titleData.content_pt || "CARRINHO",
+        subtitle_de: subtitleData.content_de || "",
+        subtitle_en: subtitleData.content_en || "",
+        subtitle_pt: subtitleData.content_pt || "",
+      })
+    } catch (error) {
+      console.error("[v0] Error fetching order page content:", error)
+    }
+  }
+
+  const saveOrderPageContent = async () => {
+    setIsSavingPageContent(true)
+    try {
+      const updates = [
+        {
+          page_key: "order",
+          section_key: "title",
+          content_de: orderPageContent.title_de,
+          content_en: orderPageContent.title_en,
+          content_pt: orderPageContent.title_pt,
+        },
+        {
+          page_key: "order",
+          section_key: "subtitle",
+          content_de: orderPageContent.subtitle_de,
+          content_en: orderPageContent.subtitle_en,
+          content_pt: orderPageContent.subtitle_pt,
+        },
+      ]
+
+      for (const update of updates) {
+        const response = await fetch("/api/page-content", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(update),
+        })
+
+        if (!response.ok) throw new Error("Failed to update page content")
+      }
+
+      toast({
+        title: "Saved",
+        description: "Order page content updated successfully",
+      })
+    } catch (error) {
+      console.error("[v0] Error saving order page content:", error)
+      toast({
+        title: "Error",
+        description: "Failed to save order page content",
+        variant: "destructive",
+      })
+    } finally {
+      setIsSavingPageContent(false)
     }
   }
 
@@ -169,6 +251,75 @@ export default function ProductsManagement() {
             {productsT.addProduct || "Add Product"}
           </Button>
         </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Order Page Content</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label>Title (DE)</Label>
+                <Input
+                  value={orderPageContent.title_de}
+                  onChange={(e) => setOrderPageContent({ ...orderPageContent, title_de: e.target.value })}
+                  placeholder="WARENKORB"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Title (EN)</Label>
+                <Input
+                  value={orderPageContent.title_en}
+                  onChange={(e) => setOrderPageContent({ ...orderPageContent, title_en: e.target.value })}
+                  placeholder="SHOPPING CART"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Title (PT)</Label>
+                <Input
+                  value={orderPageContent.title_pt}
+                  onChange={(e) => setOrderPageContent({ ...orderPageContent, title_pt: e.target.value })}
+                  placeholder="CARRINHO"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label>Subtitle (DE)</Label>
+                <Input
+                  value={orderPageContent.subtitle_de}
+                  onChange={(e) => setOrderPageContent({ ...orderPageContent, subtitle_de: e.target.value })}
+                  placeholder="Wählen Sie Ihre Lieblingspizzas"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Subtitle (EN)</Label>
+                <Input
+                  value={orderPageContent.subtitle_en}
+                  onChange={(e) => setOrderPageContent({ ...orderPageContent, subtitle_en: e.target.value })}
+                  placeholder="Choose your favorite pizzas"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Subtitle (PT)</Label>
+                <Input
+                  value={orderPageContent.subtitle_pt}
+                  onChange={(e) => setOrderPageContent({ ...orderPageContent, subtitle_pt: e.target.value })}
+                  placeholder="Escolha suas pizzas favoritas"
+                />
+              </div>
+            </div>
+
+            <Button
+              onClick={saveOrderPageContent}
+              disabled={isSavingPageContent}
+              className="bg-green-600 hover:bg-green-700"
+            >
+              {isSavingPageContent ? "Saving..." : "Save Order Page Content"}
+            </Button>
+          </CardContent>
+        </Card>
 
         <Tabs value={activeCategory} onValueChange={setActiveCategory}>
           <TabsList className="grid w-full grid-cols-5">

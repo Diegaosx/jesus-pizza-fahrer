@@ -34,6 +34,35 @@ export default function OrderPage() {
   const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [showCheckout, setShowCheckout] = useState(false)
+  const [pageTitle, setPageTitle] = useState<string>("WARENKORB")
+  const [pageSubtitle, setPageSubtitle] = useState<string | undefined>(undefined)
+
+  useEffect(() => {
+    const fetchPageContent = async () => {
+      try {
+        const [titleRes, subtitleRes] = await Promise.all([
+          fetch(`/api/page-content?page_key=order&section_key=title`),
+          fetch(`/api/page-content?page_key=order&section_key=subtitle`),
+        ])
+
+        if (titleRes.ok) {
+          const titleData = await titleRes.json()
+          const titleKey = `content_${currentLang}` as keyof typeof titleData
+          setPageTitle(titleData[titleKey] || titleData.content_de || "WARENKORB")
+        }
+
+        if (subtitleRes.ok) {
+          const subtitleData = await subtitleRes.json()
+          const subtitleKey = `content_${currentLang}` as keyof typeof subtitleData
+          setPageSubtitle(subtitleData[subtitleKey] || subtitleData.content_de)
+        }
+      } catch (error) {
+        console.error("[v0] Error fetching page content:", error)
+      }
+    }
+
+    fetchPageContent()
+  }, [currentLang])
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -167,9 +196,8 @@ export default function OrderPage() {
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-          <h1 className="text-6xl md:text-7xl font-bold text-white tracking-wider">
-            {getTranslation(currentLang, "cart").toUpperCase()}
-          </h1>
+          <h1 className="text-6xl md:text-7xl font-bold text-white tracking-wider mb-4">{pageTitle}</h1>
+          {pageSubtitle && <p className="text-xl md:text-2xl text-white font-medium">{pageSubtitle}</p>}
         </div>
 
         {/* Wave divider at bottom */}
