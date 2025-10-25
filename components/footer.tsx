@@ -1,10 +1,11 @@
 "use client"
 
-import { type Language, getTranslation } from "@/lib/i18n"
+import type { Language } from "@/lib/i18n"
 import Image from "next/image"
 import { Facebook, Instagram } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useEffect, useState } from "react"
 
 interface FooterProps {
   currentLang: Language
@@ -12,6 +13,24 @@ interface FooterProps {
 
 export function Footer({ currentLang }: FooterProps) {
   const pathname = usePathname()
+  const [copyright, setCopyright] = useState("© 2025 Jesus Pizzafahrer. Alle Rechte vorbehalten.")
+
+  useEffect(() => {
+    const fetchCopyright = async () => {
+      try {
+        const response = await fetch("/api/settings")
+        if (response.ok) {
+          const settings = await response.json()
+          if (settings.copyright_text) {
+            setCopyright(settings.copyright_text)
+          }
+        }
+      } catch (error) {
+        console.error("[v0] Error fetching copyright:", error)
+      }
+    }
+    fetchCopyright()
+  }, [])
 
   const menuItems = [
     { label: "Startseite", href: "/" },
@@ -107,12 +126,9 @@ export function Footer({ currentLang }: FooterProps) {
         </div>
       </div>
 
-      {/* Copyright section - Bottom */}
       <div className="bg-yellow-400 border-b-4 border-black">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <p className="text-center text-sm font-semibold text-gray-800">
-            {getTranslation(currentLang, "copyright")} ♥ {getTranslation(currentLang, "madeWith")} by Effect Idea
-          </p>
+          <p className="text-center text-sm font-semibold text-gray-800">{copyright}</p>
         </div>
       </div>
     </footer>
