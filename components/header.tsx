@@ -63,7 +63,7 @@ export function Header({ currentLang, onLanguageChange }: HeaderProps) {
               ))}
             </div>
 
-            <div className="flex items-center space-x-2">
+            <div className="hidden md:flex items-center space-x-2">
               <a
                 href="https://www.facebook.com/JesusPizzafahrer/"
                 target="_blank"
