@@ -32,9 +32,15 @@ Isso significa que a tabela `products` já existe mas não tem todas as colunas 
 ## Funcionalidades / Features
 
 ### Upload de Imagens / Image Upload
-- Suporte a upload de imagens via Vercel Blob
-- Imagens são armazenadas na nuvem
+- Suporte a upload de imagens via **Cloudflare R2**
+- Imagens são armazenadas no bucket R2
 - Preview de imagens no formulário
+- URLs públicas geradas automaticamente
+- Estrutura: `https://ssl-cdn-cloudflare.adsensecustomsearchads.com.br/jezus-pizza-fahrer/[filename]`
+
+**Configuração necessária:**
+- Configure as variáveis de ambiente do Cloudflare R2 (veja `CLOUDFLARE_R2_SETUP.md`)
+- As credenciais devem estar no Railway em "Variables"
 
 ### Multilíngue / Multilingual
 - Todos os produtos têm traduções em 3 idiomas (DE, EN, PT)
@@ -82,12 +88,27 @@ interface Product {
 - `GET /api/products/[id]` - Obter produto específico
 - `PUT /api/products/[id]` - Atualizar produto (requer autenticação)
 - `DELETE /api/products/[id]` - Excluir produto (requer autenticação)
-- `POST /api/upload` - Upload de imagem (requer autenticação)
+- `POST /api/upload` - Upload de imagem para Cloudflare R2 (requer autenticação)
+
+## Variáveis de Ambiente Necessárias / Required Environment Variables
+
+### Cloudflare R2 (para upload de imagens)
+\`\`\`env
+CLOUDFLARE_R2_ACCOUNT_ID=your_account_id
+CLOUDFLARE_R2_ACCESS_KEY_ID=your_access_key_id
+CLOUDFLARE_R2_SECRET_ACCESS_KEY=your_secret_access_key
+CLOUDFLARE_R2_BUCKET_NAME=your_bucket_name
+CLOUDFLARE_R2_PUBLIC_URL=https://ssl-cdn-cloudflare.adsensecustomsearchads.com.br
+CLOUDFLARE_R2_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com
+\`\`\`
+
+**Veja o guia completo em `CLOUDFLARE_R2_SETUP.md`**
 
 ## Próximos Passos / Next Steps
 
 1. Execute os scripts SQL no Railway
-2. Acesse `/admin/products` no dashboard
-3. Verifique se os produtos foram carregados
-4. Teste criar/editar/excluir produtos
-5. Teste upload de imagens
+2. Configure as variáveis de ambiente do Cloudflare R2
+3. Acesse `/admin/products` no dashboard
+4. Verifique se os produtos foram carregados
+5. Teste criar/editar/excluir produtos
+6. Teste upload de imagens

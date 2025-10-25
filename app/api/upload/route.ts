@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
-import { put } from "@vercel/blob"
 import { getCurrentUser } from "@/lib/auth"
+import { uploadToR2 } from "@/lib/cloudflare-r2"
 
 export async function POST(request: Request) {
   try {
@@ -16,12 +16,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 })
     }
 
-    // Upload to Vercel Blob
-    const blob = await put(file.name, file, {
-      access: "public",
-    })
+    const result = await uploadToR2(file)
 
-    return NextResponse.json({ url: blob.url })
+    return NextResponse.json({ url: result.url })
   } catch (error) {
     console.error("[v0] Upload error:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
